@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remember — notes, diary, tasks &amp; reminders</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--mute:#6b7280;--line:#e5e3dc;--accent:#2f6fed;--accent-ink:#fff;--warn:#d9480f;--warn-bg:#fff0e6;--ok:#2b8a3e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#1f2226;--ink:#eceef1;--mute:#9aa1ab;--line:#2f343a;--accent:#6f9bff;--accent-ink:#101215;--warn:#ff9f6b;--warn-bg:#3a2619;--ok:#6fcf82;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15171a;--card:#1f2226;--ink:#eceef1;--mute:#9aa1ab;--line:#2f343a;--accent:#6f9bff;--accent-ink:#101215;--warn:#ff9f6b;--warn-bg:#3a2619;--ok:#6fcf82;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:22px;margin:4px 0 14px;display:flex;align-items:center;gap:8px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:20px 0 8px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.form{display:flex;flex-direction:column;gap:8px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:0}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.ic{padding:6px;border:none;background:none;color:var(--mute);flex:none}
+button.ic:hover{color:var(--ink)}
+.item{display:flex;gap:10px;align-items:flex-start}
+.item .body{flex:1;min-width:0}
+.t{font-weight:600;overflow-wrap:anywhere}
+.m{color:var(--mute);font-size:13px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.done .t{text-decoration:line-through;color:var(--mute)}
+.chk{width:22px;height:22px;border:2px solid var(--mute);border-radius:7px;background:none;padding:0;margin-top:1px;flex:none;color:var(--accent-ink)}
+.done .chk{background:var(--ok);border-color:var(--ok)}
+.chk svg{width:14px;height:14px;stroke-width:3}
+.late{color:var(--warn)}
+.alert{background:var(--warn-bg);border:1px solid var(--warn);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.alert .t{color:var(--warn);display:flex;gap:6px;align-items:center}
+.empty{text-align:center;color:var(--mute);padding:28px 0}
+.moods{display:flex;gap:6px}
+.moods button{flex:1;font-size:22px;padding:6px}
+.moods button.on{background:var(--accent);border-color:var(--accent)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:2px}
+nav button{flex:1;max-width:120px;flex-direction:column;gap:2px;border:none;background:none;color:var(--mute);font-size:11px;padding:6px 2px}
+nav button.on{color:var(--accent);font-weight:600}
+.stats{display:flex;gap:8px}
+.stats .card{flex:1;text-align:center;margin:0}
+.stats b{font-size:24px;display:block}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.stat{display:block;font:inherit;color:inherit;cursor:pointer}
+.link{cursor:pointer}.link .t{color:var(--accent)}
+.hl{outline:2px solid var(--accent);animation:fl 2.5s ease-out}
+@keyframes fl{from{background:var(--warn-bg)}to{background:var(--card)}}
+</style>
+</head>
+<body>
+<div class="app"><div id="main"></div></div>
+<nav id="nav"></nav>
+<script>
+const P={
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+note:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M20 17v4H6.5A2.5 2.5 0 0 1 4 18.5"/>',
+task:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='remember-app-v1';
+let S={notes:[],diary:[],tasks:[],rem:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncNative()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayStr=()=>ymd(new Date());
+const fmtDT=s=>new Date(s).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtD=s=>new Date(s+'T12:00').toLocaleDateString([],{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const defaultRemTime=()=>{const d=new Date(Date.now()+3600e3);d.setMinutes(0,0,0);return `${ymd(d)}T${pad(d.getHours())}:00`};
+const TABS=[['today','Today','sun'],['notes','Notes','note'],['diary','Diary','book'],['tasks','Tasks','task'],['rem','Reminders','bell']];
+let tab='today',edit={notes:null},mood=0,diaryDate=todayStr(),focusId=null;
+
+function overdue(){const n=Date.now();return S.rem.filter(r=>!r.done&&new Date(r.at).getTime()<=n).sort((a,b)=>a.at<b.at?-1:1)}
+function alertsHTML(){
+  const o=overdue();if(!o.length)return '';
+  return o.map(r=>`<div class="alert"><div class="t">${ic('bell')} ${esc(r.title)}</div><div class="m">${fmtDT(r.at)}</div>
+  <div class="row" style="margin-top:8px"><button class="p" data-a="rdone" data-id="${r.id}">${ic('check')} Done</button><button data-a="snooze" data-id="${r.id}">${ic('clock')} +10 min</button></div></div>`).join('');
+}
+function vToday(){
+  const t=todayStr(),open=S.tasks.filter(x=>!x.done);
+  const due=open.filter(x=>x.due&&x.due<=t);
+  const up=S.rem.filter(r=>!r.done&&new Date(r.at)>new Date()).sort((a,b)=>a.at<b.at?-1:1).slice(0,3);
+  const hasDiary=S.diary.some(d=>d.date===t);
+  const h=new Date().getHours();
+  return `<h1>${ic('sun')} ${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}</h1>
+  <div class="m" style="margin:-8px 0 12px">${fmtD(t)}</div>
+  ${alertsHTML()}
+  <div class="stats"><button class="card stat" data-a="go" data-id="tasks"><b>${open.length}</b><span class="m">open tasks</span></button><button class="card stat" data-a="go" data-id="rem"><b>${S.rem.filter(r=>!r.done).length}</b><span class="m">reminders</span></button><button class="card stat" data-a="go" data-id="notes"><b>${S.notes.length}</b><span class="m">notes</span></button></div>
+  <h2>Tasks due</h2>${due.length?due.map(x=>taskRow(x,true)).join(''):'<div class="card m">Nothing due today. 🎉</div>'}
+  <h2>Coming up</h2>${up.length?up.map(r=>remRow(r,true)).join(''):'<div class="card m">No upcoming reminders.</div>'}
+  <h2>Diary</h2><div class="card row"><span class="m" style="flex:2">${hasDiary?'You’ve written today’s entry.':'You haven’t written today yet.'}</span><button data-a="go" data-id="diary">${ic('book')} ${hasDiary?'Open':'Write'}</button></div>`;
+}
+function vNotes(){
+  const e=S.notes.find(n=>n.id===edit.notes);
+  return `<h1>${ic('note')} Notes</h1>
+  <div class="card form"><input id="nt" placeholder="Title" value="${esc(e?.title)}"><textarea id="nb" placeholder="Write something…">${esc(e?.body)}</textarea>
+  <div class="row"><button class="p" data-a="nsave">${ic(e?'check':'plus')} ${e?'Update':'Add note'}</button>${e?'<button data-a="ncancel">Cancel</button>':''}</div></div>
+  ${S.notes.length?[...S.notes].sort((a,b)=>b.ts-a.ts).map(n=>`<div class="card item"><div class="body"><div class="t">${esc(n.title)||'Untitled'}</div><div class="txt">${esc(n.body)}</div><div class="m">${new Date(n.ts).toLocaleDateString()}</div></div>
+  <button class="ic" data-a="nedit" data-id="${n.id}" aria-label="Edit">${ic('edit')}</button><button class="ic" data-a="ndel" data-id="${n.id}" aria-label="Delete">${ic('trash')}</button></div>`).join(''):'<div class="empty">No notes yet.</div>'}`;
+}
+function vDiary(){
+  const e=S.diary.find(d=>d.date===diaryDate);
+  const em=['😞','😕','😐','🙂','😄'];
+  if(e&&!mood)mood=e.mood||0;
+  return `<h1>${ic('book')} Diary</h1>
+  <div class="card form"><input type="date" id="dd" value="${diaryDate}" max="${todayStr()}">
+  <div class="moods">${em.map((m,i)=>`<button class="${mood===i+1?'on':''}" data-a="mood" data-id="${i+1}" aria-label="Mood ${i+1}">${m}</button>`).join('')}</div>
+  <textarea id="dt" style="min-height:140px" placeholder="How was your day?">${esc(e?.text)}</textarea>
+  <button class="p" data-a="dsave">${ic('check')} Save entry</button></div>
+  <h2>Past entries</h2>
+  ${S.diary.length?[...S.diary].sort((a,b)=>a.date<b.date?1:-1).map(d=>`<div class="card item"><div class="body"><div class="t">${d.mood?em[d.mood-1]+' ':''}${fmtD(d.date)}</div><div class="txt">${esc(d.text)}</div></div>
+  <button class="ic" data-a="dopen" data-id="${d.date}" aria-label="Edit">${ic('edit')}</button><button class="ic" data-a="ddel" data-id="${d.date}" aria-label="Delete">${ic('trash')}</button></div>`).join(''):'<div class="empty">No entries yet.</div>'}`;
+}
+function taskRow(x,link){
+  const late=x.due&&x.due<todayStr()&&!x.done;
+  return `<div id="task-${x.id}" class="card item ${x.done?'done':''}"><button class="chk" data-a="ttog" data-id="${x.id}" aria-label="Toggle">${x.done?ic('check'):''}</button>
+  <div class="body ${link?'link':''}" ${link?`data-a="opent" data-id="${x.id}"`:''}><div class="t">${esc(x.title)}</div>${x.due?`<div class="m ${late?'late':''}">${late?'Overdue · ':'Due '}${new Date(x.due+'T12:00').toLocaleDateString([],{day:'numeric',month:'short'})}</div>`:''}</div>
+  <button class="ic" data-a="tdel" data-id="${x.id}" aria-label="Delete">${ic('trash')}</button></div>`;
+}
+function vTasks(){
+  const s=[...S.tasks].sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:1));
+  return `<h1>${ic('task')} Tasks</h1>
+  <div class="card form"><input id="tt" placeholder="New task…"><div class="row"><input type="date" id="td"><button class="p" data-a="tadd">${ic('plus')} Add</button></div></div>
+  ${s.length?s.map(x=>taskRow(x)).join(''):'<div class="empty">All clear. Add your first task.</div>'}
+  ${S.tasks.some(x=>x.done)?'<button data-a="tclear" style="width:100%">Clear completed</button>':''}`;
+}
+function remRow(r,link){
+  const late=!r.done&&new Date(r.at)<=new Date();
+  return `<div id="rem-${r.id}" class="card item ${r.done?'done':''}"><button class="chk" data-a="rdone" data-id="${r.id}" aria-label="Toggle">${r.done?ic('check'):''}</button>
+  <div class="body ${link?'link':''}" ${link?`data-a="opent" data-id="${r.id}"`:''}><div class="t">${esc(r.title)}</div><div class="m ${late?'late':''}">${ic('clock').replace('class="i"','class="i" style="width:13px;height:13px;vertical-align:-2px"')} ${fmtDT(r.at)}</div></div>
+  <button class="ic" data-a="rdel" data-id="${r.id}" aria-label="Delete">${ic('trash')}</button></div>`;
+}
+function vRem(){
+  const s=[...S.rem].sort((a,b)=>(a.done-b.done)||(a.at<b.at?-1:1));
+  const perm=('Notification' in window)?Notification.permission:'unsupported';
+  return `<h1>${ic('bell')} Reminders</h1>
+  <div class="card form"><input id="rt" placeholder="Remind me to…"><input type="datetime-local" id="ra" value="${defaultRemTime()}">
+  <button class="p" data-a="radd">${ic('plus')} Add reminder</button>
+  ${perm==='default'?`<button data-a="perm">${ic('bell')} Enable pop-up alerts</button>`:''}
+  <div class="note">Reminders ring while this page is open. Keep it open in a tab to be alerted on time.</div></div>
+  ${s.length?s.map(r=>remRow(r)).join(''):'<div class="empty">No reminders yet.</div>'}`;
+}
+function render(){
+  const v={today:vToday,notes:vNotes,diary:vDiary,tasks:vTasks,rem:vRem}[tab]();
+  const keep=tab==='today'?'':alertsHTML();
+  $('#main').innerHTML=(tab==='today'?'':keep)+v;
+  if(focusId){setTimeout(()=>{const e=document.getElementById('task-'+focusId)||document.getElementById('rem-'+focusId);if(e){e.scrollIntoView({block:'center'});e.classList.add('hl')}focusId=null},0)}
+  $('#nav').innerHTML=TABS.map(([k,l,i])=>`<button class="${tab===k?'on':''}" data-a="go" data-id="${k}">${ic(i)}${l}</button>`).join('');
+}
+function $(s){return document.querySelector(s)}
+const val=id=>($('#'+id)?.value||'').trim();
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id;
+  if(a==='go'){tab=id;edit.notes=null;if(id==='diary'){diaryDate=todayStr();mood=0}}
+  else if(a==='opent'){tab=S.tasks.some(x=>x.id===id)?'tasks':'rem';focusId=id;edit.notes=null}
+  else if(a==='nsave'){const t=val('nt'),bd=val('nb');if(!t&&!bd)return;
+    if(edit.notes){const n=S.notes.find(n=>n.id===edit.notes);Object.assign(n,{title:t,body:bd,ts:Date.now()});edit.notes=null}
+    else S.notes.push({id:uid(),title:t,body:bd,ts:Date.now()})}
+  else if(a==='nedit'){edit.notes=id}
+  else if(a==='ncancel'){edit.notes=null}
+  else if(a==='ndel'){S.notes=S.notes.filter(n=>n.id!==id)}
+  else if(a==='mood'){diaryDate=$('#dd').value||diaryDate;const txt=$('#dt').value;mood=mood===+id?0:+id;
+    render();$('#dt').value=txt;return}
+  else if(a==='dsave'){const text=val('dt');diaryDate=$('#dd').value||diaryDate;if(!text)return;
+    const e=S.diary.find(d=>d.date===diaryDate);
+    if(e){e.text=text;e.mood=mood}else S.diary.push({date:diaryDate,text,mood});
+    diaryDate=todayStr();mood=0}
+  else if(a==='dopen'){diaryDate=id;mood=0;window.scrollTo(0,0)}
+  else if(a==='ddel'){S.diary=S.diary.filter(d=>d.date!==id);mood=0}
+  else if(a==='tadd'){const t=val('tt');if(!t)return;S.tasks.push({id:uid(),title:t,due:val('td'),done:false})}
+  else if(a==='ttog'){const x=S.tasks.find(x=>x.id===id);x.done=!x.done}
+  else if(a==='tdel'){S.tasks=S.tasks.filter(x=>x.id!==id)}
+  else if(a==='tclear'){S.tasks=S.tasks.filter(x=>!x.done)}
+  else if(a==='radd'){const t=val('rt'),at=val('ra');if(!t||!at)return;S.rem.push({id:uid(),title:t,at:new Date(at).toISOString(),done:false})}
+  else if(a==='rdone'){const r=S.rem.find(r=>r.id===id);r.done=!r.done}
+  else if(a==='snooze'){const r=S.rem.find(r=>r.id===id);r.at=new Date(Date.now()+600e3).toISOString();r.pinged=false}
+  else if(a==='rdel'){S.rem=S.rem.filter(r=>r.id!==id)}
+  else if(a==='perm'){try{Notification.requestPermission().then(render)}catch(e){}return}
+  save();render();
+});
+document.addEventListener('change',ev=>{
+  if(ev.target.id==='dd'){const txt=$('#dt').value;diaryDate=ev.target.value||todayStr();const e=S.diary.find(d=>d.date===diaryDate);mood=e?.mood||0;
+    if(!e){render();$('#dt').value=txt}else render()}
+});
+function tick(){
+  let changed=false;
+  S.rem.forEach(r=>{if(!r.done&&!r.pinged&&new Date(r.at)<=new Date()){
+    r.pinged=true;changed=true;
+    try{if('Notification' in window&&Notification.permission==='granted')new Notification('Reminder',{body:r.title})}catch(e){}
+    try{document.title='🔔 '+r.title}catch(e){}
+  }});
+  if(changed){save();const f=document.activeElement;if(!f||!/INPUT|TEXTAREA/.test(f.tagName))render()}
+  else if(!overdue().length&&document.title.startsWith('🔔'))document.title='Remember';
+}
+
+/* ---- Native (Android) notifications via Capacitor ---- */
+const LN=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications)||null;
+function nid(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2147483000+1}
+async function syncNative(){
+  if(!LN)return;
+  try{
+    const p=await LN.getPending();
+    if(p.notifications.length)await LN.cancel({notifications:p.notifications});
+    const items=S.rem.filter(r=>!r.done&&new Date(r.at)>new Date()).slice(0,60);
+    if(!items.length)return;
+    await LN.schedule({notifications:items.map(r=>({id:nid(r.id),title:'Reminder',body:r.title,schedule:{at:new Date(r.at),allowWhileIdle:true}}))});
+  }catch(e){}
+}
+if(LN){LN.requestPermissions().then(syncNative).catch(()=>{})}
+render();tick();setInterval(tick,10000);
+</script>
+</body>
+</html>
