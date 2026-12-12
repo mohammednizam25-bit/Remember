@@ -23,6 +23,12 @@ jobs:
         run: npm install
       - name: Create Android project
         run: npx cap add android
+      - name: Generate app icons
+        run: |
+          mkdir -p assets
+          cp icon-only.png icon-foreground.png icon-background.png assets/
+          npm install --no-save @capacitor/assets
+          npx capacitor-assets generate --android
       - name: Add notification permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
