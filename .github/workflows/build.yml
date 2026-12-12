@@ -23,6 +23,10 @@ jobs:
         run: npm install
       - name: Create Android project
         run: npx cap add android
+      - name: Add alarm sound
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          cp alarm.wav android/app/src/main/res/raw/alarm.wav
       - name: Generate app icons
         run: |
           mkdir -p assets
@@ -32,7 +36,7 @@ jobs:
       - name: Add notification permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <application#' "$M"
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <application#' "$M"
       - name: Sync web files
         run: npx cap sync android
       - name: Build debug APK
