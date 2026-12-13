@@ -1,4 +1,3 @@
-Index · HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -191,7 +190,7 @@ function rel(at){try{const ms=new Date(at)-Date.now(),a=Math.abs(ms),f=new Intl.
 function bump(r){const d=new Date(r.at),n=new Date();let g=0;
   do{if(r.repeat==='weekly')d.setDate(d.getDate()+7);else if(r.repeat==='monthly')d.setMonth(d.getMonth()+1);else d.setFullYear(d.getFullYear()+1);g++}while(d<=n&&g<800);
   r.at=d.toISOString();r.p=[];r.done=false}
- 
+
 function overdue(){const n=Date.now();return S.rem.filter(r=>!r.done&&new Date(r.at).getTime()<=n).sort((a,b)=>a.at<b.at?-1:1)}
 function alertsHTML(){
   return overdue().map(r=>`<div class="alert"><div class="t">${(CATS[r.cat]||CATS.other)[0]} ${esc(r.title)}</div><div class="m">${fmtDT(r.at)}</div>
@@ -387,4 +386,3 @@ applySet();render();setupNative();tick();setInterval(tick,10000);
 </script>
 </body>
 </html>
- 
