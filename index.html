@@ -1,3 +1,4 @@
+Index · HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,61 +7,89 @@
 <meta name="claude:search" content="A simple personal organizer with five tabs: Today, Notes, Diary, Tasks and Reminders. Quick add reminder button, alarm-style reminders, and a settings panel for language, theme and accent colour. Clean minimal look with line icons.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--mute:#6b7280;--line:#e5e3dc;--accent:#2f6fed;--accent-ink:#fff;--warn:#d9480f;--warn-bg:#fff0e6;--ok:#2b8a3e;
+:root{--bg:#f5f3ee;--card:#fffdf9;--ink:#1c2230;--mute:#6f7480;--line:#e6e1d6;--accent:#2d5b9a;--accent-ink:#fff;--warn:#b4431a;--warn-bg:#fbefe7;--ok:#2f7d57;--shadow:0 1px 2px rgba(28,34,48,.05),0 6px 18px rgba(28,34,48,.06);--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#1f2226;--ink:#eceef1;--mute:#9aa1ab;--line:#2f343a;--accent:#6f9bff;--accent-ink:#101215;--warn:#ff9f6b;--warn-bg:#3a2619;--ok:#6fcf82;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#15171a;--card:#1f2226;--ink:#eceef1;--mute:#9aa1ab;--line:#2f343a;--accent:#6f9bff;--accent-ink:#101215;--warn:#ff9f6b;--warn-bg:#3a2619;--ok:#6fcf82;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--card:#1b2028;--ink:#eceff4;--mute:#9aa3b2;--line:#2a313c;--accent:#7fa6e3;--accent-ink:#0e1218;--warn:#ff9f6b;--warn-bg:#33221a;--ok:#6fcf9a;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151b;--card:#1b2028;--ink:#eceff4;--mute:#9aa3b2;--line:#2a313c;--accent:#7fa6e3;--accent-ink:#0e1218;--warn:#ff9f6b;--warn-bg:#33221a;--ok:#6fcf9a;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.app{max-width:640px;margin:0 auto;padding:8px 16px 96px}
-h1{font-size:22px;margin:4px 0 14px;display:flex;align-items:center;gap:8px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:20px 0 8px}
-svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.form{display:flex;flex-direction:column;gap:8px}
-input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+.app{max-width:640px;margin:0 auto;padding:10px 18px 104px}
+h1{font:600 27px/1.2 var(--serif);letter-spacing:-.01em;margin:6px 0 16px;display:flex;align-items:center;gap:10px}
+h1 svg.i{color:var(--accent);width:24px;height:24px}
+h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);font-weight:600;margin:28px 0 12px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.form{display:flex;flex-direction:column;gap:10px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;transition:border-color .15s,box-shadow .15s}
 textarea{min-height:90px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--accent)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(127,140,170,.22)}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
-button.big{width:100%;padding:13px;font-size:17px;margin-bottom:10px}
-button.ic{padding:6px;border:none;background:none;color:var(--mute);flex:none}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .1s,background .15s,box-shadow .15s}
+button:active{transform:scale(.97)}
+button.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;letter-spacing:.01em;box-shadow:0 3px 10px rgba(28,34,48,.18)}
+button.big{width:100%;padding:14px;font-size:16px;border-radius:14px;margin-bottom:12px}
+button.ic{padding:6px;border:none;background:none;color:var(--mute);flex:none;box-shadow:none}
 button.ic:hover{color:var(--ink)}
-#bar{display:flex;justify-content:flex-end}
-.sett{max-height:0;overflow:hidden;transition:max-height .35s ease}
-.sett.open{max-height:700px}
-.lbl{font-size:13px;color:var(--mute);margin-top:4px}
-.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 6px}
+#bar{display:flex;align-items:center;gap:14px;direction:ltr;margin:6px 0 18px}
+button.menu{width:44px;height:44px;padding:0;border-radius:13px;box-shadow:var(--shadow)}
+.brand{font:600 20px var(--serif);letter-spacing:.06em}
+.sett{position:fixed;top:0;left:0;bottom:0;width:min(84vw,320px);z-index:30;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.18);padding:calc(14px + env(safe-area-inset-top,0px)) 18px 24px;transform:translateX(-105%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
+.sett.open{transform:none;visibility:visible;transition:transform .3s ease,visibility 0s}
+.ovl{position:fixed;inset:0;z-index:20;background:rgba(10,14,20,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+.ovl.open{opacity:1;pointer-events:auto}
+.dh{display:flex;align-items:center;gap:12px;direction:ltr;margin-bottom:18px}
+.sett{font-size:13.5px}
+.sett .menu{width:34px;height:34px;padding:0;border-radius:10px}
+.sett .brand{font-size:16px}
+.sett .lbl{font-size:10px;margin-top:4px}
+.sett .form{gap:7px}
+.sett select,.sett .seg button,.sett .form>button{font-size:12.5px;padding:6px 9px;border-radius:9px}
+.sett .sws{gap:9px}
+.sett .sw{width:22px;height:22px;padding:0;border-width:2px}
+.sett svg.i{width:16px;height:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 11px;border-radius:999px;font-size:13px;flex:none}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.prof{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.av{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font:600 20px var(--serif);flex:none}
+.pn{flex:1;min-width:0}
+.pn .t{font:600 16px var(--serif)}
+.sett .lnk{border:none;background:none;padding:2px 0;color:var(--accent);font-size:12px;box-shadow:none;gap:5px;justify-content:flex-start}
+.sett .row button,.sett .pn input{font-size:12.5px;padding:6px 9px;border-radius:9px}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);font-weight:600;margin-top:6px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:9px 6px}
 .seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.sws{display:flex;gap:10px;flex-wrap:wrap}
-.sw{width:34px;height:34px;border-radius:50%;padding:0;border:3px solid transparent;flex:none}
-.sw.on{border-color:var(--ink)}
-.item{display:flex;gap:10px;align-items:flex-start}
+.sws{display:flex;gap:12px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.sw.on{box-shadow:0 0 0 2.5px var(--ink)}
+.item{display:flex;gap:12px;align-items:flex-start}
 .item .body{flex:1;min-width:0}
 .t{font-weight:600;overflow-wrap:anywhere}
 .m{color:var(--mute);font-size:13px}
-.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}
 .done .t{text-decoration:line-through;color:var(--mute)}
-.chk{width:22px;height:22px;border:2px solid var(--mute);border-radius:7px;background:none;padding:0;margin-top:1px;flex:none;color:var(--accent-ink)}
+.chk{width:24px;height:24px;border:1.8px solid var(--mute);border-radius:50%;background:none;padding:0;margin-top:0;flex:none;color:var(--accent-ink);box-shadow:none}
 .done .chk{background:var(--ok);border-color:var(--ok)}
 .chk svg{width:14px;height:14px;stroke-width:3}
 .late{color:var(--warn)}
-.alert{background:var(--warn-bg);border:1px solid var(--warn);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.alert{background:var(--warn-bg);border:1px solid var(--warn);border-radius:16px;padding:13px 16px;margin-bottom:12px}
 .alert .t{color:var(--warn);display:flex;gap:6px;align-items:center}
-.empty{text-align:center;color:var(--mute);padding:28px 0}
+.empty{text-align:center;color:var(--mute);padding:30px 0;font:italic 17px var(--serif)}
 .moods{display:flex;gap:6px}
-.moods button{flex:1;font-size:22px;padding:6px}
+.moods button{flex:1;font-size:22px;padding:7px}
 .moods button.on{background:var(--accent);border-color:var(--accent)}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:2px}
-nav button{flex:1;max-width:120px;flex-direction:column;gap:2px;border:none;background:none;color:var(--mute);font-size:11px;padding:6px 2px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:2px}
+nav button{flex:1;min-width:0;max-width:120px;flex-direction:column;gap:3px;border:none;background:none;color:var(--mute);font-size:11px;padding:7px 2px;box-shadow:none}
 nav button.on{color:var(--accent);font-weight:600}
-.stats{display:flex;gap:8px}
-.stats .card{flex:1;text-align:center;margin:0}
+nav button.on::after{content:"";width:18px;height:3px;border-radius:3px;background:var(--accent)}
+nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{display:flex;gap:10px}
+.stats .card{flex:1;text-align:center;margin:0;padding:14px 8px}
 .stat{display:block;font:inherit;color:inherit;cursor:pointer}
-.stats b{font-size:24px;display:block}
+.stats b{font:600 30px/1.1 var(--serif);display:block;color:var(--accent)}
 .note{font-size:12px;color:var(--mute);margin-top:6px}
 .link{cursor:pointer}.link .t{color:var(--accent)}
 .hl{outline:2px solid var(--accent);animation:fl 2.5s ease-out}
@@ -68,7 +97,7 @@ nav button.on{color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
-<div class="app"><div id="bar"></div><div class="sett" id="sett"></div><div id="main"></div></div>
+<div class="app"><div id="bar"></div><div class="ovl" id="ovl" data-a="sett"></div><aside class="sett" id="sett"></aside><div id="main"></div></div>
 <nav id="nav"></nav>
 <script>
 const P={
@@ -82,19 +111,24 @@ trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
 edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
 check:'<path d="M20 6 9 17l-5-5"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'};
+menu:'<path d="M4 6h16M4 12h12M4 18h8"/>',
+close:'<path d="M18 6 6 18M6 6l12 12"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
 const T={
-en:{today:'Today',notes:'Notes',diary:'Diary',tasks:'Tasks',rem:'Reminders',gm:'Good morning',ga:'Good afternoon',ge:'Good evening',nTasks:'open tasks',nRem:'reminders',nNotes:'notes',tasksDue:'Tasks due',nothingDue:'Nothing due today. 🎉',comingUp:'Coming up',noUp:'No upcoming reminders.',wrote:'You’ve written today’s entry.',notYet:'You haven’t written today yet.',open:'Open',write:'Write',addRem:'Add reminder',remindMe:'Remind me to…',tomorrow:'Tomorrow 9:00',save:'Save',title:'Title',writeSth:'Write something…',addNote:'Add note',update:'Update',cancel:'Cancel',untitled:'Untitled',howDay:'How was your day?',saveEntry:'Save entry',past:'Past entries',newTask:'New task…',add:'Add',clearDone:'Clear completed',due:'Due',overdue:'Overdue',empty:'Nothing here yet.',done:'Done',snooze:'+10 min',popup:'Enable pop-up alerts',ringNote:'Reminders ring while this page is open. Keep it open in a tab to be alerted on time.',settings:'Settings',language:'Language',theme:'Theme',auto:'Auto',light:'Light',dark:'Dark',accent:'Colour',alarm:'Ring like an alarm',on:'On',off:'Off',test:'Test alarm (5 sec)',reminderT:'Reminder'},
-hi:{today:'आज',notes:'नोट्स',diary:'डायरी',tasks:'कार्य',rem:'रिमाइंडर',gm:'सुप्रभात',ga:'नमस्कार',ge:'शुभ संध्या',nTasks:'खुले कार्य',nRem:'रिमाइंडर',nNotes:'नोट्स',tasksDue:'आज के कार्य',nothingDue:'आज कुछ बाकी नहीं। 🎉',comingUp:'आगामी',noUp:'कोई आगामी रिमाइंडर नहीं।',wrote:'आज की प्रविष्टि लिख ली गई है।',notYet:'आज अभी तक नहीं लिखा।',open:'खोलें',write:'लिखें',addRem:'रिमाइंडर जोड़ें',remindMe:'मुझे याद दिलाएं…',tomorrow:'कल 9:00',save:'सेव करें',title:'शीर्षक',writeSth:'कुछ लिखें…',addNote:'नोट जोड़ें',update:'अपडेट',cancel:'रद्द करें',untitled:'बिना शीर्षक',howDay:'आपका दिन कैसा रहा?',saveEntry:'प्रविष्टि सेव करें',past:'पिछली प्रविष्टियाँ',newTask:'नया कार्य…',add:'जोड़ें',clearDone:'पूरे हुए हटाएं',due:'देय',overdue:'देर',empty:'यहाँ अभी कुछ नहीं।',done:'हो गया',snooze:'+10 मिनट',settings:'सेटिंग्स',language:'भाषा',theme:'थीम',auto:'ऑटो',light:'लाइट',dark:'डार्क',accent:'रंग',alarm:'अलार्म की तरह बजाएं',on:'चालू',off:'बंद',test:'अलार्म टेस्ट (5 सेकंड)',reminderT:'रिमाइंडर'},
-ur:{today:'آج',notes:'نوٹس',diary:'ڈائری',tasks:'کام',rem:'یاد دہانیاں',gm:'صبح بخیر',ga:'السلام علیکم',ge:'شام بخیر',nTasks:'کھلے کام',nRem:'یاد دہانیاں',nNotes:'نوٹس',tasksDue:'آج کے کام',nothingDue:'آج کچھ باقی نہیں۔ 🎉',comingUp:'آنے والی',noUp:'کوئی آنے والی یاد دہانی نہیں۔',wrote:'آج کی تحریر لکھ لی گئی ہے۔',notYet:'آج ابھی نہیں لکھا۔',open:'کھولیں',write:'لکھیں',addRem:'یاد دہانی شامل کریں',remindMe:'مجھے یاد دلائیں…',tomorrow:'کل 9:00',save:'محفوظ کریں',title:'عنوان',writeSth:'کچھ لکھیں…',addNote:'نوٹ شامل کریں',update:'اپ ڈیٹ',cancel:'منسوخ',untitled:'بلا عنوان',howDay:'آپ کا دن کیسا رہا؟',saveEntry:'تحریر محفوظ کریں',past:'پچھلی تحریریں',newTask:'نیا کام…',add:'شامل کریں',clearDone:'مکمل شدہ ہٹائیں',due:'مقررہ',overdue:'تاخیر',empty:'یہاں ابھی کچھ نہیں۔',done:'ہو گیا',snooze:'+10 منٹ',settings:'ترتیبات',language:'زبان',theme:'تھیم',auto:'خودکار',light:'روشن',dark:'گہرا',accent:'رنگ',alarm:'الارم کی طرح بجائیں',on:'آن',off:'آف',test:'الارم ٹیسٹ (5 سیکنڈ)',reminderT:'یاد دہانی'},
-ar:{today:'اليوم',notes:'ملاحظات',diary:'اليوميات',tasks:'المهام',rem:'التذكيرات',gm:'صباح الخير',ga:'مرحباً',ge:'مساء الخير',nTasks:'مهام مفتوحة',nRem:'تذكيرات',nNotes:'ملاحظات',tasksDue:'مهام اليوم',nothingDue:'لا شيء مستحق اليوم. 🎉',comingUp:'القادم',noUp:'لا توجد تذكيرات قادمة.',wrote:'كتبت مدخل اليوم.',notYet:'لم تكتب اليوم بعد.',open:'فتح',write:'اكتب',addRem:'إضافة تذكير',remindMe:'ذكّرني بـ…',tomorrow:'غداً 9:00',save:'حفظ',title:'العنوان',writeSth:'اكتب شيئاً…',addNote:'إضافة ملاحظة',update:'تحديث',cancel:'إلغاء',untitled:'بدون عنوان',howDay:'كيف كان يومك؟',saveEntry:'حفظ المدخل',past:'المدخلات السابقة',newTask:'مهمة جديدة…',add:'إضافة',clearDone:'مسح المكتملة',due:'الموعد',overdue:'متأخرة',empty:'لا شيء هنا بعد.',done:'تم',snooze:'+10 دقائق',settings:'الإعدادات',language:'اللغة',theme:'السمة',auto:'تلقائي',light:'فاتح',dark:'داكن',accent:'اللون',alarm:'رنين كالمنبّه',on:'تشغيل',off:'إيقاف',test:'اختبار المنبّه (5 ثوانٍ)',reminderT:'تذكير'}};
-const LOCS={en:'en',hi:'hi-IN',ur:'ur-PK',ar:'ar'};
+en:{today:'Today',notes:'Notes',diary:'Diary',tasks:'Tasks',rem:'Reminders',gm:'Good morning',ga:'Good afternoon',ge:'Good evening',nTasks:'open tasks',nRem:'reminders',nNotes:'notes',tasksDue:'Tasks due',nothingDue:'Nothing due today. 🎉',comingUp:'Coming up',noUp:'No upcoming reminders.',wrote:'You’ve written today’s entry.',notYet:'You haven’t written today yet.',open:'Open',write:'Write',addRem:'Add reminder',remindMe:'Remind me to…',tomorrow:'Tomorrow 9:00',save:'Save',title:'Title',writeSth:'Write something…',addNote:'Add note',update:'Update',cancel:'Cancel',untitled:'Untitled',howDay:'How was your day?',saveEntry:'Save entry',past:'Past entries',newTask:'New task…',add:'Add',clearDone:'Clear completed',due:'Due',overdue:'Overdue',empty:'Nothing here yet.',done:'Done',snooze:'+10 min',popup:'Enable pop-up alerts',ringNote:'Reminders ring while this page is open. Keep it open in a tab to be alerted on time.',settings:'Settings',language:'Language',theme:'Theme',auto:'Auto',light:'Light',dark:'Dark',accent:'Colour',alarm:'Ring like an alarm',on:'On',off:'Off',test:'Test alarm (5 sec)',reminderT:'Reminder',yourName:'Your name',editName:'Edit name',c_birthday:'Birthday',c_anniv:'Anniversary',c_bill:'Bill',c_appt:'Appointment',c_call:'Call',c_trip:'Trip',c_exam:'Exam',c_other:'Other',before:'Remind me before',onTime:'On time',repeat:'Repeat',once:'Once',weekly:'Weekly',monthly:'Monthly',yearly:'Yearly'},
+hi:{today:'आज',notes:'नोट्स',diary:'डायरी',tasks:'कार्य',rem:'रिमाइंडर',gm:'सुप्रभात',ga:'नमस्कार',ge:'शुभ संध्या',nTasks:'खुले कार्य',nRem:'रिमाइंडर',nNotes:'नोट्स',tasksDue:'आज के कार्य',nothingDue:'आज कुछ बाकी नहीं। 🎉',comingUp:'आगामी',noUp:'कोई आगामी रिमाइंडर नहीं।',wrote:'आज की प्रविष्टि लिख ली गई है।',notYet:'आज अभी तक नहीं लिखा।',open:'खोलें',write:'लिखें',addRem:'रिमाइंडर जोड़ें',remindMe:'मुझे याद दिलाएं…',tomorrow:'कल 9:00',save:'सेव करें',title:'शीर्षक',writeSth:'कुछ लिखें…',addNote:'नोट जोड़ें',update:'अपडेट',cancel:'रद्द करें',untitled:'बिना शीर्षक',howDay:'आपका दिन कैसा रहा?',saveEntry:'प्रविष्टि सेव करें',past:'पिछली प्रविष्टियाँ',newTask:'नया कार्य…',add:'जोड़ें',clearDone:'पूरे हुए हटाएं',due:'देय',overdue:'देर',empty:'यहाँ अभी कुछ नहीं।',done:'हो गया',snooze:'+10 मिनट',settings:'सेटिंग्स',language:'भाषा',theme:'थीम',auto:'ऑटो',light:'लाइट',dark:'डार्क',accent:'रंग',alarm:'अलार्म की तरह बजाएं',on:'चालू',off:'बंद',test:'अलार्म टेस्ट (5 सेकंड)',reminderT:'रिमाइंडर',yourName:'आपका नाम',editName:'नाम बदलें',c_birthday:'जन्मदिन',c_anniv:'सालगिरह',c_bill:'बिल',c_appt:'अपॉइंटमेंट',c_call:'कॉल',c_trip:'यात्रा',c_exam:'परीक्षा',c_other:'अन्य',before:'पहले याद दिलाएं',onTime:'समय पर',repeat:'दोहराएं',once:'एक बार',weekly:'साप्ताहिक',monthly:'मासिक',yearly:'वार्षिक'},
+ur:{today:'آج',notes:'نوٹس',diary:'ڈائری',tasks:'کام',rem:'یاد دہانیاں',gm:'صبح بخیر',ga:'السلام علیکم',ge:'شام بخیر',nTasks:'کھلے کام',nRem:'یاد دہانیاں',nNotes:'نوٹس',tasksDue:'آج کے کام',nothingDue:'آج کچھ باقی نہیں۔ 🎉',comingUp:'آنے والی',noUp:'کوئی آنے والی یاد دہانی نہیں۔',wrote:'آج کی تحریر لکھ لی گئی ہے۔',notYet:'آج ابھی نہیں لکھا۔',open:'کھولیں',write:'لکھیں',addRem:'یاد دہانی شامل کریں',remindMe:'مجھے یاد دلائیں…',tomorrow:'کل 9:00',save:'محفوظ کریں',title:'عنوان',writeSth:'کچھ لکھیں…',addNote:'نوٹ شامل کریں',update:'اپ ڈیٹ',cancel:'منسوخ',untitled:'بلا عنوان',howDay:'آپ کا دن کیسا رہا؟',saveEntry:'تحریر محفوظ کریں',past:'پچھلی تحریریں',newTask:'نیا کام…',add:'شامل کریں',clearDone:'مکمل شدہ ہٹائیں',due:'مقررہ',overdue:'تاخیر',empty:'یہاں ابھی کچھ نہیں۔',done:'ہو گیا',snooze:'+10 منٹ',settings:'ترتیبات',language:'زبان',theme:'تھیم',auto:'خودکار',light:'روشن',dark:'گہرا',accent:'رنگ',alarm:'الارم کی طرح بجائیں',on:'آن',off:'آف',test:'الارم ٹیسٹ (5 سیکنڈ)',reminderT:'یاد دہانی',yourName:'آپ کا نام',editName:'نام تبدیل کریں',c_birthday:'سالگرہ',c_anniv:'یادگار دن',c_bill:'بل',c_appt:'ملاقات',c_call:'کال',c_trip:'سفر',c_exam:'امتحان',c_other:'دیگر',before:'پہلے یاد دلائیں',onTime:'وقت پر',repeat:'دہرائیں',once:'ایک بار',weekly:'ہفتہ وار',monthly:'ماہانہ',yearly:'سالانہ'},
+ar:{today:'اليوم',notes:'ملاحظات',diary:'اليوميات',tasks:'المهام',rem:'التذكيرات',gm:'صباح الخير',ga:'مرحباً',ge:'مساء الخير',nTasks:'مهام مفتوحة',nRem:'تذكيرات',nNotes:'ملاحظات',tasksDue:'مهام اليوم',nothingDue:'لا شيء مستحق اليوم. 🎉',comingUp:'القادم',noUp:'لا توجد تذكيرات قادمة.',wrote:'كتبت مدخل اليوم.',notYet:'لم تكتب اليوم بعد.',open:'فتح',write:'اكتب',addRem:'إضافة تذكير',remindMe:'ذكّرني بـ…',tomorrow:'غداً 9:00',save:'حفظ',title:'العنوان',writeSth:'اكتب شيئاً…',addNote:'إضافة ملاحظة',update:'تحديث',cancel:'إلغاء',untitled:'بدون عنوان',howDay:'كيف كان يومك؟',saveEntry:'حفظ المدخل',past:'المدخلات السابقة',newTask:'مهمة جديدة…',add:'إضافة',clearDone:'مسح المكتملة',due:'الموعد',overdue:'متأخرة',empty:'لا شيء هنا بعد.',done:'تم',snooze:'+10 دقائق',settings:'الإعدادات',language:'اللغة',theme:'السمة',auto:'تلقائي',light:'فاتح',dark:'داكن',accent:'اللون',alarm:'رنين كالمنبّه',on:'تشغيل',off:'إيقاف',test:'اختبار المنبّه (5 ثوانٍ)',reminderT:'تذكير',yourName:'اسمك',editName:'تعديل الاسم',c_birthday:'عيد ميلاد',c_anniv:'ذكرى سنوية',c_bill:'فاتورة',c_appt:'موعد',c_call:'مكالمة',c_trip:'رحلة',c_exam:'امتحان',c_other:'أخرى',before:'ذكّرني قبل',onTime:'في الوقت',repeat:'تكرار',once:'مرة واحدة',weekly:'أسبوعياً',monthly:'شهرياً',yearly:'سنوياً'},
+es:{today:'Hoy',notes:'Notas',diary:'Diario',tasks:'Tareas',rem:'Recordatorios',gm:'Buenos días',ga:'Buenas tardes',ge:'Buenas noches',nTasks:'tareas abiertas',nRem:'recordatorios',nNotes:'notas',tasksDue:'Tareas para hoy',nothingDue:'Nada pendiente hoy. 🎉',comingUp:'Próximamente',noUp:'No hay recordatorios próximos.',wrote:'Ya escribiste la entrada de hoy.',notYet:'Aún no has escrito hoy.',open:'Abrir',write:'Escribir',addRem:'Añadir recordatorio',remindMe:'Recuérdame…',tomorrow:'Mañana 9:00',save:'Guardar',title:'Título',writeSth:'Escribe algo…',addNote:'Añadir nota',update:'Actualizar',cancel:'Cancelar',untitled:'Sin título',howDay:'¿Cómo fue tu día?',saveEntry:'Guardar entrada',past:'Entradas anteriores',newTask:'Nueva tarea…',add:'Añadir',clearDone:'Borrar completadas',due:'Vence',overdue:'Atrasada',empty:'Aún no hay nada.',done:'Hecho',snooze:'+10 min',popup:'Activar avisos emergentes',ringNote:'Los recordatorios suenan mientras esta página esté abierta. Mantenla abierta en una pestaña.',settings:'Ajustes',language:'Idioma',theme:'Tema',auto:'Auto',light:'Claro',dark:'Oscuro',accent:'Color',alarm:'Sonar como alarma',on:'Sí',off:'No',test:'Probar alarma (5 s)',reminderT:'Recordatorio',yourName:'Tu nombre',editName:'Editar nombre',c_birthday:'Cumpleaños',c_anniv:'Aniversario',c_bill:'Factura',c_appt:'Cita',c_call:'Llamada',c_trip:'Viaje',c_exam:'Examen',c_other:'Otro',before:'Avisarme antes',onTime:'A la hora',repeat:'Repetir',once:'Una vez',weekly:'Semanal',monthly:'Mensual',yearly:'Anual'},
+pl:{today:'Dziś',notes:'Notatki',diary:'Dziennik',tasks:'Zadania',rem:'Przypomnienia',gm:'Dzień dobry',ga:'Dzień dobry',ge:'Dobry wieczór',nTasks:'otwarte zadania',nRem:'przypomnienia',nNotes:'notatki',tasksDue:'Zadania na dziś',nothingDue:'Na dziś nic nie zostało. 🎉',comingUp:'Nadchodzące',noUp:'Brak nadchodzących przypomnień.',wrote:'Dzisiejszy wpis jest już napisany.',notYet:'Dziś jeszcze nic nie napisano.',open:'Otwórz',write:'Pisz',addRem:'Dodaj przypomnienie',remindMe:'Przypomnij mi o…',tomorrow:'Jutro 9:00',save:'Zapisz',title:'Tytuł',writeSth:'Napisz coś…',addNote:'Dodaj notatkę',update:'Zaktualizuj',cancel:'Anuluj',untitled:'Bez tytułu',howDay:'Jak minął dzień?',saveEntry:'Zapisz wpis',past:'Poprzednie wpisy',newTask:'Nowe zadanie…',add:'Dodaj',clearDone:'Usuń ukończone',due:'Termin',overdue:'Po terminie',empty:'Na razie nic tu nie ma.',done:'Gotowe',snooze:'+10 min',popup:'Włącz powiadomienia',ringNote:'Przypomnienia dzwonią, gdy ta strona jest otwarta. Zostaw ją otwartą w karcie.',settings:'Ustawienia',language:'Język',theme:'Motyw',auto:'Auto',light:'Jasny',dark:'Ciemny',accent:'Kolor',alarm:'Dzwoń jak budzik',on:'Wł.',off:'Wył.',test:'Test alarmu (5 s)',reminderT:'Przypomnienie',yourName:'Twoje imię',editName:'Edytuj imię',c_birthday:'Urodziny',c_anniv:'Rocznica',c_bill:'Rachunek',c_appt:'Wizyta',c_call:'Telefon',c_trip:'Podróż',c_exam:'Egzamin',c_other:'Inne',before:'Przypomnij wcześniej',onTime:'O czasie',repeat:'Powtarzaj',once:'Raz',weekly:'Co tydzień',monthly:'Co miesiąc',yearly:'Co rok'},
+ml:{today:'ഇന്ന്',notes:'കുറിപ്പുകൾ',diary:'ഡയറി',tasks:'ടാസ്കുകൾ',rem:'ഓർമ്മപ്പെടുത്തലുകൾ',gm:'സുപ്രഭാതം',ga:'ശുഭ ഉച്ച',ge:'ശുഭ സായാഹ്നം',nTasks:'തുറന്ന ടാസ്കുകൾ',nRem:'ഓർമ്മപ്പെടുത്തലുകൾ',nNotes:'കുറിപ്പുകൾ',tasksDue:'ഇന്നത്തെ ടാസ്കുകൾ',nothingDue:'ഇന്ന് ഒന്നും ബാക്കിയില്ല. 🎉',comingUp:'വരാനിരിക്കുന്നത്',noUp:'വരാനിരിക്കുന്ന ഓർമ്മപ്പെടുത്തലുകളില്ല.',wrote:'ഇന്നത്തെ എൻട്രി എഴുതി.',notYet:'ഇന്ന് ഇതുവരെ എഴുതിയിട്ടില്ല.',open:'തുറക്കുക',write:'എഴുതുക',addRem:'ഓർമ്മപ്പെടുത്തൽ ചേർക്കുക',remindMe:'എന്നെ ഓർമ്മിപ്പിക്കുക…',tomorrow:'നാളെ 9:00',save:'സേവ് ചെയ്യുക',title:'തലക്കെട്ട്',writeSth:'എന്തെങ്കിലും എഴുതുക…',addNote:'കുറിപ്പ് ചേർക്കുക',update:'അപ്ഡേറ്റ്',cancel:'റദ്ദാക്കുക',untitled:'തലക്കെട്ടില്ല',howDay:'ഇന്നത്തെ ദിവസം എങ്ങനെയായിരുന്നു?',saveEntry:'എൻട്രി സേവ് ചെയ്യുക',past:'മുൻ എൻട്രികൾ',newTask:'പുതിയ ടാസ്ക്…',add:'ചേർക്കുക',clearDone:'പൂർത്തിയായവ നീക്കുക',due:'അവസാന തീയതി',overdue:'വൈകി',empty:'ഇവിടെ ഇതുവരെ ഒന്നുമില്ല.',done:'കഴിഞ്ഞു',snooze:'+10 മിനിറ്റ്',settings:'ക്രമീകരണങ്ങൾ',language:'ഭാഷ',theme:'തീം',auto:'ഓട്ടോ',light:'ലൈറ്റ്',dark:'ഡാർക്ക്',accent:'നിറം',alarm:'അലാറം പോലെ മുഴങ്ങുക',on:'ഓൺ',off:'ഓഫ്',test:'അലാറം പരിശോധന (5 സെക്കൻഡ്)',reminderT:'ഓർമ്മപ്പെടുത്തൽ',yourName:'നിങ്ങളുടെ പേര്',editName:'പേര് എഡിറ്റ് ചെയ്യുക',c_birthday:'ജന്മദിനം',c_anniv:'വാർഷികം',c_bill:'ബിൽ',c_appt:'അപ്പോയിന്റ്മെന്റ്',c_call:'കോൾ',c_trip:'യാത്ര',c_exam:'പരീക്ഷ',c_other:'മറ്റുള്ളവ',before:'മുമ്പ് ഓർമ്മിപ്പിക്കുക',onTime:'കൃത്യസമയത്ത്',repeat:'ആവർത്തനം',once:'ഒരിക്കൽ',weekly:'ആഴ്ചതോറും',monthly:'മാസംതോറും',yearly:'വർഷംതോറും'}};
+const LOCS={en:'en',hi:'hi-IN',ur:'ur-PK',ar:'ar',es:'es',pl:'pl',ml:'ml-IN'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='remember-app-v1';
 let S={notes:[],diary:[],tasks:[],rem:[],set:{}};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-S.set=Object.assign({lang:'en',theme:'auto',accent:'',alarm:true},S.set||{});
+S.set=Object.assign({lang:'en',theme:'auto',accent:'',alarm:true,name:''},S.set||{});
+S.rem.forEach(r=>{r.lead=r.lead||[0];r.cat=r.cat||'other';r.repeat=r.repeat||'none';r.p=r.p||(r.pinged?[0]:[])});
 const t=k=>(T[S.set.lang]||T.en)[k]??T.en[k]??k;
 const LOC=()=>LOCS[S.set.lang]||'en';
 const LN=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications)||null;
@@ -105,9 +139,11 @@ async function syncNative(){
   try{
     const p=await LN.getPending();
     if(p.notifications.length)await LN.cancel({notifications:p.notifications});
-    const items=S.rem.filter(r=>!r.done&&new Date(r.at)>new Date()).slice(0,60);
+    const items=[];
+    S.rem.filter(r=>!r.done).forEach(r=>r.lead.forEach(l=>{const f=new Date(new Date(r.at).getTime()-l*6e4);if(f>new Date())items.push({r,l,f})}));
+    items.sort((a,b)=>a.f-b.f);
     if(!items.length)return;
-    await LN.schedule({notifications:items.map(r=>({id:nid(r.id),title:t('reminderT'),body:r.title,channelId:chan(),schedule:{at:new Date(r.at),allowWhileIdle:true}}))});
+    await LN.schedule({notifications:items.slice(0,60).map(({r,l,f})=>({id:nid(r.id+':'+l),title:(CATS[r.cat]||CATS.other)[0]+' '+r.title,body:l?leadRel(l)+' · '+fmtDT(r.at):t('reminderT'),channelId:chan(),schedule:{at:f,allowWhileIdle:true}}))});
   }catch(e){}
 }
 async function testAlarm(){
@@ -140,22 +176,42 @@ function applySet(){
   r.lang=s.lang;r.dir=(s.lang==='ur'||s.lang==='ar')?'rtl':'ltr';
 }
 const TABS=[['today','sun'],['notes','note'],['diary','book'],['tasks','task'],['rem','bell']];
-let tab='today',edit={notes:null},mood=0,diaryDate=todayStr(),focusId=null,showSet=false,quick=false;
-
+let tab='today',edit={notes:null},mood=0,diaryDate=todayStr(),focusId=null,showSet=false,quick=false,editName=false;
+const CATS={birthday:['🎂',{r:'yearly',l:[0,1440]}],anniv:['💍',{r:'yearly',l:[0,1440,10080]}],bill:['💳',{r:'monthly',l:[0,1440]}],appt:['🗓️',{r:'none',l:[0,60]}],call:['📞',{r:'none',l:[0]}],trip:['✈️',{r:'none',l:[0,1440]}],exam:['📚',{r:'none',l:[0,1440]}],other:['🔔',{r:'none',l:[0]}]};
+const newDraft=()=>({cat:'other',title:'',at:defaultRemTime(),leads:[0],repeat:'none'});
+let draft=newDraft();
+function setCat(k){const c=CATS[k][1];draft.cat=k;draft.repeat=c.r;draft.leads=[...c.l];if(k==='birthday'||k==='anniv')draft.at=draft.at.slice(0,11)+'09:00'}
+function mkRem(title,at,cat='other',repeat='none',lead=[0]){return{id:uid(),title,at,cat,repeat,lead:[...lead],p:[],done:false}}
+function leadUnit(m){return m%10080===0?['week',m/10080]:m%1440===0?['day',m/1440]:m%60===0?['hour',m/60]:['minute',m]}
+function leadTxt(m){if(!m)return t('onTime');const [u,n]=leadUnit(m);try{return new Intl.NumberFormat(LOC(),{style:'unit',unit:u,unitDisplay:'long'}).format(n)}catch(e){return n+' '+u}}
+function leadRel(m){const [u,n]=leadUnit(m);try{return new Intl.RelativeTimeFormat(LOC(),{numeric:'always'}).format(n,u)}catch(e){return n+' '+u}}
+function unitName(u){try{return new Intl.NumberFormat(LOC(),{style:'unit',unit:u,unitDisplay:'long'}).formatToParts(2).find(p=>p.type==='unit').value}catch(e){return u}}
+function rel(at){try{const ms=new Date(at)-Date.now(),a=Math.abs(ms),f=new Intl.RelativeTimeFormat(LOC(),{numeric:'auto'});
+  if(a<36e5)return f.format(Math.round(ms/6e4),'minute');if(a<864e5*2)return f.format(Math.round(ms/36e5),'hour');return f.format(Math.round(ms/864e5),'day')}catch(e){return ''}}
+function bump(r){const d=new Date(r.at),n=new Date();let g=0;
+  do{if(r.repeat==='weekly')d.setDate(d.getDate()+7);else if(r.repeat==='monthly')d.setMonth(d.getMonth()+1);else d.setFullYear(d.getFullYear()+1);g++}while(d<=n&&g<800);
+  r.at=d.toISOString();r.p=[];r.done=false}
+ 
 function overdue(){const n=Date.now();return S.rem.filter(r=>!r.done&&new Date(r.at).getTime()<=n).sort((a,b)=>a.at<b.at?-1:1)}
 function alertsHTML(){
-  return overdue().map(r=>`<div class="alert"><div class="t">${ic('bell')} ${esc(r.title)}</div><div class="m">${fmtDT(r.at)}</div>
+  return overdue().map(r=>`<div class="alert"><div class="t">${(CATS[r.cat]||CATS.other)[0]} ${esc(r.title)}</div><div class="m">${fmtDT(r.at)}</div>
   <div class="row" style="margin-top:8px"><button class="p" data-a="rdone" data-id="${r.id}">${ic('check')} ${t('done')}</button><button data-a="snooze" data-id="${r.id}">${ic('clock')} ${t('snooze')}</button></div></div>`).join('');
 }
+function profHTML(s){
+  const nm=s.name||'';
+  return `<div class="prof"><div class="av">${nm?esc(Array.from(nm.trim())[0].toUpperCase()):'👤'}</div><div class="pn"><div class="t">${nm?esc(nm):t('yourName')}</div>${editName?`<div class="form" style="margin-top:6px"><input id="un" value="${esc(nm)}" maxlength="30" placeholder="${t('yourName')}"><div class="row"><button class="p" data-a="usave">${t('save')}</button><button data-a="ucancel">${t('cancel')}</button></div></div>`:`<button class="lnk" data-a="unedit">${ic('edit')} ${t('editName')}</button>`}</div></div>`;
+}
 function vSet(){
-  const s=S.set,cols=['#2f6fed','#2b8a3e','#7048e8','#e8590c','#d6336c','#0c8599'];
+  const s=S.set,cols=['#2d5b9a','#1f7a5a','#6b3fa0','#8a2b3d','#a8742a','#475569'];
   const seg=(key,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-a="set" data-k="${key}" data-id="${v}">${l}</button>`).join('')}</div>`;
-  return `<div class="card form">
+  return `<div class="dh"><button class="menu" data-a="sett" aria-label="Close">${ic('close')}</button><span class="brand">Remember</span></div>
+  ${profHTML(s)}
+  <div class="form">
   <div class="lbl">${t('language')}</div>
-  <select data-s="lang">${[['en','English'],['hi','हिन्दी'],['ur','اردو'],['ar','العربية']].map(([v,l])=>`<option value="${v}"${s.lang===v?' selected':''}>${l}</option>`).join('')}</select>
+  <select data-s="lang">${[['en','English'],['es','Español'],['pl','Polski'],['ml','മലയാളം'],['hi','हिन्दी'],['ur','اردو'],['ar','العربية']].map(([v,l])=>`<option value="${v}"${s.lang===v?' selected':''}>${l}</option>`).join('')}</select>
   <div class="lbl">${t('theme')}</div>${seg('theme',s.theme,[['auto',t('auto')],['light',t('light')],['dark',t('dark')]])}
   <div class="lbl">${t('accent')}</div>
-  <div class="sws">${cols.map(c=>`<button class="sw ${(s.accent||'#2f6fed')===c?'on':''}" style="background:${c}" data-a="acc" data-id="${c}" aria-label="${c}"></button>`).join('')}</div>
+  <div class="sws">${cols.map(c=>`<button class="sw ${(s.accent||'#2d5b9a')===c?'on':''}" style="background:${c}" data-a="acc" data-id="${c}" aria-label="${c}"></button>`).join('')}</div>
   <div class="lbl">${t('alarm')}</div>${seg('alarm',s.alarm?'1':'0',[['1',t('on')],['0',t('off')]])}
   ${LN?`<button data-a="testalarm">${ic('bell')} ${t('test')}</button>`:''}</div>`;
 }
@@ -165,7 +221,7 @@ function vToday(){
   const up=S.rem.filter(r=>!r.done&&new Date(r.at)>new Date()).sort((a,b)=>a.at<b.at?-1:1).slice(0,3);
   const hasDiary=S.diary.some(d=>d.date===td);
   const h=new Date().getHours();
-  return `<h1>${ic('sun')} ${h<12?t('gm'):h<18?t('ga'):t('ge')}</h1>
+  return `<h1>${ic('sun')} ${h<12?t('gm'):h<18?t('ga'):t('ge')}${S.set.name?', '+esc(S.set.name):''}</h1>
   <div class="m" style="margin:-8px 0 12px">${fmtD(td)}</div>
   <button class="p big" data-a="qtoggle">${ic('plus')} ${t('addRem')}</button>
   ${quick?`<div class="card form"><input id="qt" placeholder="${t('remindMe')}">
@@ -213,16 +269,26 @@ function vTasks(){
   ${S.tasks.some(x=>x.done)?`<button data-a="tclear" style="width:100%">${t('clearDone')}</button>`:''}`;
 }
 function remRow(r,link){
-  const late=!r.done&&new Date(r.at)<=new Date();
+  const late=!r.done&&new Date(r.at)<=new Date(),c=CATS[r.cat]||CATS.other;
+  const lt=r.lead.some(l=>l>0)?`<div class="m">${t('before')}: ${[...r.lead].sort((a,b)=>b-a).map(leadTxt).join(', ')}</div>`:'';
   return `<div id="rem-${r.id}" class="card item ${r.done?'done':''}"><button class="chk" data-a="rdone" data-id="${r.id}" aria-label="Toggle">${r.done?ic('check'):''}</button>
-  <div class="body ${link?'link':''}" ${link?`data-a="opent" data-id="${r.id}"`:''}><div class="t">${esc(r.title)}</div><div class="m ${late?'late':''}">${ic('clock').replace('class="i"','class="i" style="width:13px;height:13px;vertical-align:-2px"')} ${fmtDT(r.at)}</div></div>
+  <div class="body ${link?'link':''}" ${link?`data-a="opent" data-id="${r.id}"`:''}><div class="t">${c[0]} ${esc(r.title)}</div><div class="m ${late?'late':''}">${fmtDT(r.at)} · ${rel(r.at)}${r.repeat!=='none'?' · '+t(r.repeat):''}</div>${lt}</div>
   <button class="ic" data-a="rdel" data-id="${r.id}" aria-label="Delete">${ic('trash')}</button></div>`;
 }
 function vRem(){
   const s=[...S.rem].sort((a,b)=>(a.done-b.done)||(a.at<b.at?-1:1));
   const perm=('Notification' in window)?Notification.permission:'unsupported';
+  const leads=[...new Set([0,60,180,1440,2880,10080,...draft.leads])].sort((a,b)=>a-b);
   return `<h1>${ic('bell')} ${t('rem')}</h1>
-  <div class="card form"><input id="rt" placeholder="${t('remindMe')}"><input type="datetime-local" id="ra" value="${defaultRemTime()}">
+  <div class="card form">
+  <div class="chips">${Object.keys(CATS).map(k=>`<button class="chip ${draft.cat===k?'on':''}" data-a="dcat" data-id="${k}">${CATS[k][0]} ${t('c_'+k)}</button>`).join('')}</div>
+  <input id="rt" placeholder="${t('remindMe')}" value="${esc(draft.title)}">
+  <input type="datetime-local" id="ra" value="${draft.at}">
+  <div class="lbl">${t('before')}</div>
+  <div class="chips">${leads.map(l=>`<button class="chip ${draft.leads.includes(l)?'on':''}" data-a="dlead" data-id="${l}">${leadTxt(l)}</button>`).join('')}</div>
+  <div class="row" style="gap:6px"><input type="number" id="cn" min="1" max="999" value="2" style="flex:none;width:72px"><select id="cu" style="flex:1">${['hour','day','week'].map(u=>`<option value="${u}">${unitName(u)}</option>`).join('')}</select><button data-a="daddlead" style="flex:none" aria-label="Add">${ic('plus')}</button></div>
+  <div class="lbl">${t('repeat')}</div>
+  <div class="seg">${['none','weekly','monthly','yearly'].map(r=>`<button class="${draft.repeat===r?'on':''}" data-a="drep" data-id="${r}">${t(r==='none'?'once':r)}</button>`).join('')}</div>
   <button class="p" data-a="radd">${ic('plus')} ${t('addRem')}</button>
   ${!LN&&perm==='default'?`<button data-a="perm">${ic('bell')} ${t('popup')}</button>`:''}
   ${!LN?`<div class="note">${t('ringNote')}</div>`:''}</div>
@@ -230,26 +296,34 @@ function vRem(){
 }
 function render(){
   const v={today:vToday,notes:vNotes,diary:vDiary,tasks:vTasks,rem:vRem}[tab]();
-  $('#bar').innerHTML=`<button class="ic" data-a="sett" aria-label="${t('settings')}">${ic('sliders')}</button>`;
-  $('#sett').innerHTML=vSet();$('#sett').classList.toggle('open',showSet);
+  $('#bar').innerHTML=`<button class="menu" data-a="sett" aria-label="${t('settings')}" aria-expanded="${showSet}">${ic(showSet?'close':'menu')}</button><span class="brand">Remember</span>`;
+  $('#sett').innerHTML=vSet();$('#sett').classList.toggle('open',showSet);$('#ovl').classList.toggle('open',showSet);document.body.style.overflow=showSet?'hidden':'';
   $('#main').innerHTML=(tab==='today'?'':alertsHTML())+v;
   if(focusId){setTimeout(()=>{const e=document.getElementById('task-'+focusId)||document.getElementById('rem-'+focusId);if(e){e.scrollIntoView({block:'center'});e.classList.add('hl')}focusId=null},0)}
-  $('#nav').innerHTML=TABS.map(([k,i])=>`<button class="${tab===k?'on':''}" data-a="go" data-id="${k}">${ic(i)}${t(k)}</button>`).join('');
+  $('#nav').innerHTML=TABS.map(([k,i])=>`<button class="${tab===k?'on':''}" data-a="go" data-id="${k}">${ic(i)}<span>${t(k)}</span></button>`).join('');
 }
 function $(s){return document.querySelector(s)}
 const val=id=>($('#'+id)?.value||'').trim();
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id;
-  if(a==='go'){tab=id;edit.notes=null;if(id==='diary'){diaryDate=todayStr();mood=0}}
-  else if(a==='sett'){showSet=!showSet;render();return}
+  if(tab==='rem'){const x1=$('#rt'),x2=$('#ra');if(x1)draft.title=x1.value;if(x2&&x2.value)draft.at=x2.value}
+  if(a==='go'){nav(id);return}
+  else if(a==='sett'){
+    if(!showSet){try{history.pushState({drawer:1},'')}catch(e){}editName=false;showSet=true;render()}
+    else if(history.state&&history.state.drawer)history.back();
+    else{showSet=false;render()}
+    return}
   else if(a==='qtoggle'){quick=!quick;render();return}
   else if(a==='qset'){const d=id==='tom'?(()=>{const x=new Date();x.setDate(x.getDate()+1);x.setHours(9,0,0,0);return x})():new Date(Date.now()+id*60000);$('#qa').value=dtLocal(d);return}
-  else if(a==='qsave'){const ti=val('qt'),at=val('qa');if(!ti||!at)return;S.rem.push({id:uid(),title:ti,at:new Date(at).toISOString(),done:false});quick=false}
+  else if(a==='qsave'){const ti=val('qt'),at=val('qa');if(!ti||!at)return;S.rem.push(mkRem(ti,new Date(at).toISOString()));quick=false}
+  else if(a==='unedit'){editName=true;render();setTimeout(()=>{const i=$('#un');if(i){i.focus();i.select()}},50);return}
+  else if(a==='ucancel'){editName=false;render();return}
+  else if(a==='usave'){S.set.name=val('un').slice(0,30);editName=false}
   else if(a==='set'){const k=b.dataset.k;S.set[k]=k==='alarm'?id==='1':id;applySet()}
-  else if(a==='acc'){S.set.accent=id==='#2f6fed'?'':id;applySet()}
+  else if(a==='acc'){S.set.accent=id==='#2d5b9a'?'':id;applySet()}
   else if(a==='testalarm'){testAlarm();return}
-  else if(a==='opent'){tab=S.tasks.some(x=>x.id===id)?'tasks':'rem';focusId=id;edit.notes=null}
+  else if(a==='opent'){focusId=id;nav(S.tasks.some(x=>x.id===id)?'tasks':'rem');return}
   else if(a==='nsave'){const ti=val('nt'),bd=val('nb');if(!ti&&!bd)return;
     if(edit.notes){const n=S.notes.find(n=>n.id===edit.notes);Object.assign(n,{title:ti,body:bd,ts:Date.now()});edit.notes=null}
     else S.notes.push({id:uid(),title:ti,body:bd,ts:Date.now()})}
@@ -268,9 +342,14 @@ document.addEventListener('click',ev=>{
   else if(a==='ttog'){const x=S.tasks.find(x=>x.id===id);x.done=!x.done}
   else if(a==='tdel'){S.tasks=S.tasks.filter(x=>x.id!==id)}
   else if(a==='tclear'){S.tasks=S.tasks.filter(x=>!x.done)}
-  else if(a==='radd'){const ti=val('rt'),at=val('ra');if(!ti||!at)return;S.rem.push({id:uid(),title:ti,at:new Date(at).toISOString(),done:false})}
-  else if(a==='rdone'){const r=S.rem.find(r=>r.id===id);r.done=!r.done}
-  else if(a==='snooze'){const r=S.rem.find(r=>r.id===id);r.at=new Date(Date.now()+600e3).toISOString();r.pinged=false}
+  else if(a==='dcat'){setCat(id);render();return}
+  else if(a==='dlead'){const m=+id,i=draft.leads.indexOf(m);if(i>=0)draft.leads.splice(i,1);else draft.leads.push(m);if(!draft.leads.length)draft.leads=[0];draft.leads.sort((x,y)=>y-x);render();return}
+  else if(a==='daddlead'){const n=Math.floor(+$('#cn').value),m=n*({hour:60,day:1440,week:10080}[$('#cu').value]||60);if(n>0&&m<=525600&&!draft.leads.includes(m)){draft.leads.push(m);draft.leads.sort((x,y)=>y-x)}render();return}
+  else if(a==='drep'){draft.repeat=id;render();return}
+  else if(a==='radd'){let ti=val('rt');const at=val('ra');if(!at)return;if(!ti){if(draft.cat==='other')return;ti=t('c_'+draft.cat)}
+    S.rem.push(mkRem(ti,new Date(at).toISOString(),draft.cat,draft.repeat,draft.leads));draft=newDraft()}
+  else if(a==='rdone'){const r=S.rem.find(r=>r.id===id);if(!r.done&&r.repeat!=='none')bump(r);else r.done=!r.done}
+  else if(a==='snooze'){const r=S.rem.find(r=>r.id===id);r.at=new Date(Date.now()+600e3).toISOString();r.p=r.lead.filter(l=>l>0)}
   else if(a==='rdel'){S.rem=S.rem.filter(r=>r.id!==id)}
   else if(a==='perm'){try{Notification.requestPermission().then(render)}catch(e){}return}
   save();render();
@@ -281,16 +360,31 @@ document.addEventListener('change',ev=>{
   else if(el.id==='dd'){const txt=$('#dt').value;diaryDate=el.value||todayStr();const e=S.diary.find(d=>d.date===diaryDate);mood=e?.mood||0;render();if(!e)$('#dt').value=txt}
 });
 function tick(){
-  let changed=false;
-  S.rem.forEach(r=>{if(!r.done&&!r.pinged&&new Date(r.at)<=new Date()){
-    r.pinged=true;changed=true;
-    try{if(!LN&&'Notification' in window&&Notification.permission==='granted')new Notification(t('reminderT'),{body:r.title})}catch(e){}
-    try{document.title='🔔 '+r.title}catch(e){}
-  }});
-  if(changed){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}const f=document.activeElement;if(!f||!/INPUT|TEXTAREA|SELECT/.test(f.tagName))render()}
+  let changed=false;const now=Date.now();
+  S.rem.forEach(r=>{
+    if(r.repeat!=='none'&&new Date(r.at)<now-864e5){bump(r);changed=true}
+    if(r.done)return;
+    r.lead.forEach(l=>{const f=new Date(r.at).getTime()-l*6e4;
+      if(f<=now&&!r.p.includes(l)){r.p.push(l);changed=true;
+        if(f>now-864e5){
+          try{if(!LN&&'Notification' in window&&Notification.permission==='granted')new Notification((CATS[r.cat]||CATS.other)[0]+' '+r.title,{body:l?leadRel(l):t('reminderT')})}catch(e){}
+          if(!l)try{document.title='🔔 '+r.title}catch(e){}
+        }}});
+  });
+  if(changed){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncNative();const f=document.activeElement;if(!f||!/INPUT|TEXTAREA|SELECT/.test(f.tagName))render()}
   else if(!overdue().length&&document.title.startsWith('🔔'))document.title='Remember';
 }
+function fromHash(){const h=location.hash.slice(1);return TABS.some(x=>x[0]===h)?h:'today'}
+function nav(k){
+  if(k==='diary'){diaryDate=todayStr();mood=0}
+  edit.notes=null;showSet=false;
+  if(location.hash.slice(1)===k||(k==='today'&&!location.hash)){tab=k;render()}else location.hash=k;
+}
+window.addEventListener('popstate',()=>{if(showSet){showSet=false;render()}});
+window.addEventListener('hashchange',()=>{tab=fromHash();edit.notes=null;showSet=false;render()});
+tab=fromHash();
 applySet();render();setupNative();tick();setInterval(tick,10000);
 </script>
 </body>
 </html>
+ 
