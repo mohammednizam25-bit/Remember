@@ -13,7 +13,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.005em;-webkit-font-smoothing:antialiased}
-.app{max-width:640px;margin:0 auto;padding:10px 18px 104px}
+.app{max-width:640px;margin:0 auto;padding:0 18px 104px}
 h1{font:600 27px/1.2 var(--serif);letter-spacing:-.01em;margin:6px 0 16px;display:flex;align-items:center;gap:10px}
 h1 svg.i{color:var(--accent);width:24px;height:24px}
 h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);font-weight:600;margin:28px 0 12px;display:flex;align-items:center;gap:12px}
@@ -32,7 +32,7 @@ button.p{background:var(--accent);color:var(--accent-ink);border-color:var(--acc
 button.big{width:100%;padding:14px;font-size:16px;border-radius:14px;margin-bottom:12px}
 button.ic{padding:6px;border:none;background:none;color:var(--mute);flex:none;box-shadow:none}
 button.ic:hover{color:var(--ink)}
-#bar{display:flex;align-items:center;gap:14px;direction:ltr;margin:6px 0 18px}
+#bar{display:flex;align-items:center;gap:14px;direction:ltr;margin:0 0 14px}
 button.menu{width:44px;height:44px;padding:0;border-radius:13px;box-shadow:var(--shadow)}
 .brand{font:600 20px var(--serif);letter-spacing:.06em}
 .sett{position:fixed;top:0;left:0;bottom:0;width:min(84vw,320px);z-index:30;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.18);padding:calc(14px + env(safe-area-inset-top,0px)) 18px 24px;transform:translateX(-105%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
@@ -131,6 +131,8 @@ S.rem.forEach(r=>{r.lead=r.lead||[0];r.cat=r.cat||'other';r.repeat=r.repeat||'no
 const t=k=>(T[S.set.lang]||T.en)[k]??T.en[k]??k;
 const LOC=()=>LOCS[S.set.lang]||'en';
 const LN=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications)||null;
+const APP=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)||null;
+const SB=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.StatusBar)||null;
 const chan=()=>S.set.alarm?'rem_alarm':'rem_soft';
 function nid(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2147483000+1}
 async function syncNative(){
@@ -173,8 +175,18 @@ function applySet(){
   if(s.accent){r.style.setProperty('--accent',s.accent);r.style.setProperty('--accent-ink','#fff')}
   else{r.style.removeProperty('--accent');r.style.removeProperty('--accent-ink')}
   r.lang=s.lang;r.dir=(s.lang==='ur'||s.lang==='ar')?'rtl':'ltr';
+  syncBars();
 }
-const TABS=[['today','sun'],['notes','note'],['diary','book'],['tasks','task'],['rem','bell']];
+function syncBars(){
+  if(!SB)return;
+  try{
+    const dark=S.set.theme==='dark'||(S.set.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+    SB.setOverlaysWebView({overlay:false});
+    SB.setBackgroundColor({color:dark?'#12151B':'#F5F3EE'});
+    SB.setStyle({style:dark?'DARK':'LIGHT'});
+  }catch(e){}
+}
+const TABS=[['today','sun'],['rem','bell'],['notes','note'],['diary','book'],['tasks','task']];
 let tab='today',edit={notes:null},mood=0,diaryDate=todayStr(),focusId=null,showSet=false,quick=false,editName=false;
 const CATS={birthday:['🎂',{r:'yearly',l:[0,1440]}],anniv:['💍',{r:'yearly',l:[0,1440,10080]}],bill:['💳',{r:'monthly',l:[0,1440]}],appt:['🗓️',{r:'none',l:[0,60]}],call:['📞',{r:'none',l:[0]}],trip:['✈️',{r:'none',l:[0,1440]}],exam:['📚',{r:'none',l:[0,1440]}],other:['🔔',{r:'none',l:[0]}]};
 const newDraft=()=>({cat:'other',title:'',at:defaultRemTime(),leads:[0],repeat:'none'});
@@ -212,7 +224,7 @@ function vSet(){
   <div class="lbl">${t('accent')}</div>
   <div class="sws">${cols.map(c=>`<button class="sw ${(s.accent||'#2d5b9a')===c?'on':''}" style="background:${c}" data-a="acc" data-id="${c}" aria-label="${c}"></button>`).join('')}</div>
   <div class="lbl">${t('alarm')}</div>${seg('alarm',s.alarm?'1':'0',[['1',t('on')],['0',t('off')]])}
-  ${LN?`<button data-a="testalarm">${ic('bell')} ${t('test')}</button>`:''}</div>`;
+  </div>`;
 }
 function vToday(){
   const td=todayStr(),open=S.tasks.filter(x=>!x.done);
@@ -309,8 +321,8 @@ document.addEventListener('click',ev=>{
   if(tab==='rem'){const x1=$('#rt'),x2=$('#ra');if(x1)draft.title=x1.value;if(x2&&x2.value)draft.at=x2.value}
   if(a==='go'){nav(id);return}
   else if(a==='sett'){
-    if(!showSet){try{history.pushState({drawer:1},'')}catch(e){}editName=false;showSet=true;render()}
-    else if(history.state&&history.state.drawer)history.back();
+    if(!showSet){if(!APP)try{history.pushState({drawer:1},'')}catch(e){}editName=false;showSet=true;render()}
+    else if(!APP&&history.state&&history.state.drawer)history.back();
     else{showSet=false;render()}
     return}
   else if(a==='qtoggle'){quick=!quick;render();return}
@@ -382,6 +394,12 @@ function nav(k){
 window.addEventListener('popstate',()=>{if(showSet){showSet=false;render()}});
 window.addEventListener('hashchange',()=>{tab=fromHash();edit.notes=null;showSet=false;render()});
 tab=fromHash();
+if(APP){APP.addListener('backButton',()=>{
+  if(showSet){showSet=false;render();return}
+  if(tab!=='today'){nav('today');return}
+  APP.exitApp();
+})}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncBars)}catch(e){}
 applySet();render();setupNative();tick();setInterval(tick,10000);
 </script>
 </body>
