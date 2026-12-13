@@ -27,12 +27,12 @@ jobs:
         run: |
           mkdir -p android/app/src/main/res/raw
           cp alarm.wav android/app/src/main/res/raw/alarm.wav
-      - name: Generate app icons and splash screen
+      - name: Install app icon and splash screen
         run: |
-          mkdir -p assets
-          cp icon-*.png splash*.png assets/
-          npm install --no-save @capacitor/assets
-          npx capacitor-assets generate --android
+          R=android/app/src/main/res
+          find $R -name 'splash.png' -delete
+          rm -f $R/drawable-v24/ic_launcher_foreground.xml $R/drawable/ic_launcher_background.xml
+          unzip -o branding.zip -d $R
       - name: Add notification permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
