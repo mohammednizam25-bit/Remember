@@ -33,10 +33,18 @@ jobs:
           find $R -name 'splash.png' -delete
           rm -f $R/drawable-v24/ic_launcher_foreground.xml $R/drawable/ic_launcher_background.xml
           unzip -o branding.zip -d $R
-      - name: Add notification permissions
+      - name: Add native alarm clock code
         run: |
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <application#' "$M"
+          mkdir -p native
+          unzip -o native.zip -d native
+          cp native/*.java android/app/src/main/java/com/remember/app/
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          s = s.replace('<application', open('native/permissions.xml').read() + '<application', 1)
+          s = s.replace('</application>', open('native/components.xml').read() + '</application>', 1)
+          open(p, 'w').write(s)
+          PY
       - name: Sync web files
         run: npx cap sync android
       - name: Build debug APK
