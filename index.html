@@ -89,6 +89,31 @@ nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowra
 .stats b{font:600 30px/1.1 var(--serif);display:block;color:var(--accent)}
 .note{font-size:12px;color:var(--mute);margin-top:6px}
 .link{cursor:pointer}.link .t{color:var(--accent)}
+.datebar{display:flex;align-items:center;gap:6px;direction:ltr}
+.datebtn{flex:1;font-weight:600;padding:11px 8px}
+button.ic[disabled]{opacity:.3;cursor:default}
+.cal{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;background:var(--bg)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;direction:ltr}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:ltr;text-align:center}
+.calg.wd{font-size:11px;color:var(--mute);margin-bottom:4px}
+.cd{height:38px;padding:0;border-radius:50%;border:none;background:none;position:relative;font-size:14px;box-shadow:none}
+.cd.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cd.sel{background:var(--accent);color:var(--accent-ink)}
+.cd.has::after{content:"";position:absolute;bottom:4px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.cd:disabled{opacity:.28;cursor:default}
+.tg{width:46px;height:26px;border-radius:13px;padding:0;position:relative;flex:none;background:var(--line);border:none;align-self:center;box-shadow:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg.on{background:var(--accent)}.tg.on::after{transform:translateX(20px)}
+.atime{font:600 30px/1.1 var(--serif)}.atime.off{color:var(--mute)}
+.ring{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;overflow-y:auto;padding:calc(24px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 24px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+.ring.on{display:flex;flex-direction:column;justify-content:center}
+.rb{max-width:420px;width:100%;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:12px}
+.rtime{font:600 64px/1 var(--serif);color:var(--accent)}
+.rlab{font:600 20px var(--serif)}
+.rq{font:600 38px/1.3 var(--serif);margin:10px 0}
+.rq.code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;font-size:42px}
+.rb input{text-align:center;font-size:24px;padding:14px}
+.rw{color:var(--warn);min-height:22px;font-weight:600}
 .hl{outline:2px solid var(--accent);animation:fl 2.5s ease-out}
 @keyframes fl{from{background:var(--warn-bg)}to{background:var(--card)}}
 </style>
@@ -96,6 +121,7 @@ nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowra
 <body>
 <div class="app"><div id="bar"></div><div class="ovl" id="ovl" data-a="sett"></div><aside class="sett" id="sett"></aside><div id="main"></div></div>
 <nav id="nav"></nav>
+<div id="ring" class="ring"></div>
 <script>
 const P={
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -109,27 +135,32 @@ edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
 check:'<path d="M20 6 9 17l-5-5"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 menu:'<path d="M4 6h16M4 12h12M4 18h8"/>',
-close:'<path d="M18 6 6 18M6 6l12 12"/>'};
+close:'<path d="M18 6 6 18M6 6l12 12"/>',
+alarm:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/>',
+left:'<path d="m15 18-6-6 6-6"/>',
+right:'<path d="m9 18 6-6-6-6"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
 const T={
-en:{today:'Today',notes:'Notes',diary:'Diary',tasks:'Tasks',rem:'Reminders',gm:'Good morning',ga:'Good afternoon',ge:'Good evening',nTasks:'open tasks',nRem:'reminders',nNotes:'notes',tasksDue:'Tasks due',nothingDue:'Nothing due today. 🎉',comingUp:'Coming up',noUp:'No upcoming reminders.',wrote:'You’ve written today’s entry.',notYet:'You haven’t written today yet.',open:'Open',write:'Write',addRem:'Add reminder',remindMe:'Remind me to…',tomorrow:'Tomorrow 9:00',save:'Save',title:'Title',writeSth:'Write something…',addNote:'Add note',update:'Update',cancel:'Cancel',untitled:'Untitled',howDay:'How was your day?',saveEntry:'Save entry',past:'Past entries',newTask:'New task…',add:'Add',clearDone:'Clear completed',due:'Due',overdue:'Overdue',empty:'Nothing here yet.',done:'Done',snooze:'+10 min',popup:'Enable pop-up alerts',ringNote:'Reminders ring while this page is open. Keep it open in a tab to be alerted on time.',settings:'Settings',language:'Language',theme:'Theme',auto:'Auto',light:'Light',dark:'Dark',accent:'Colour',alarm:'Ring like an alarm',on:'On',off:'Off',test:'Test alarm (5 sec)',reminderT:'Reminder',yourName:'Your name',editName:'Edit name',c_birthday:'Birthday',c_anniv:'Anniversary',c_bill:'Bill',c_appt:'Appointment',c_call:'Call',c_trip:'Trip',c_exam:'Exam',c_other:'Other',before:'Remind me before',onTime:'On time',repeat:'Repeat',once:'Once',weekly:'Weekly',monthly:'Monthly',yearly:'Yearly'},
-hi:{today:'आज',notes:'नोट्स',diary:'डायरी',tasks:'कार्य',rem:'रिमाइंडर',gm:'सुप्रभात',ga:'नमस्कार',ge:'शुभ संध्या',nTasks:'खुले कार्य',nRem:'रिमाइंडर',nNotes:'नोट्स',tasksDue:'आज के कार्य',nothingDue:'आज कुछ बाकी नहीं। 🎉',comingUp:'आगामी',noUp:'कोई आगामी रिमाइंडर नहीं।',wrote:'आज की प्रविष्टि लिख ली गई है।',notYet:'आज अभी तक नहीं लिखा।',open:'खोलें',write:'लिखें',addRem:'रिमाइंडर जोड़ें',remindMe:'मुझे याद दिलाएं…',tomorrow:'कल 9:00',save:'सेव करें',title:'शीर्षक',writeSth:'कुछ लिखें…',addNote:'नोट जोड़ें',update:'अपडेट',cancel:'रद्द करें',untitled:'बिना शीर्षक',howDay:'आपका दिन कैसा रहा?',saveEntry:'प्रविष्टि सेव करें',past:'पिछली प्रविष्टियाँ',newTask:'नया कार्य…',add:'जोड़ें',clearDone:'पूरे हुए हटाएं',due:'देय',overdue:'देर',empty:'यहाँ अभी कुछ नहीं।',done:'हो गया',snooze:'+10 मिनट',settings:'सेटिंग्स',language:'भाषा',theme:'थीम',auto:'ऑटो',light:'लाइट',dark:'डार्क',accent:'रंग',alarm:'अलार्म की तरह बजाएं',on:'चालू',off:'बंद',test:'अलार्म टेस्ट (5 सेकंड)',reminderT:'रिमाइंडर',yourName:'आपका नाम',editName:'नाम बदलें',c_birthday:'जन्मदिन',c_anniv:'सालगिरह',c_bill:'बिल',c_appt:'अपॉइंटमेंट',c_call:'कॉल',c_trip:'यात्रा',c_exam:'परीक्षा',c_other:'अन्य',before:'पहले याद दिलाएं',onTime:'समय पर',repeat:'दोहराएं',once:'एक बार',weekly:'साप्ताहिक',monthly:'मासिक',yearly:'वार्षिक'},
-ur:{today:'آج',notes:'نوٹس',diary:'ڈائری',tasks:'کام',rem:'یاد دہانیاں',gm:'صبح بخیر',ga:'السلام علیکم',ge:'شام بخیر',nTasks:'کھلے کام',nRem:'یاد دہانیاں',nNotes:'نوٹس',tasksDue:'آج کے کام',nothingDue:'آج کچھ باقی نہیں۔ 🎉',comingUp:'آنے والی',noUp:'کوئی آنے والی یاد دہانی نہیں۔',wrote:'آج کی تحریر لکھ لی گئی ہے۔',notYet:'آج ابھی نہیں لکھا۔',open:'کھولیں',write:'لکھیں',addRem:'یاد دہانی شامل کریں',remindMe:'مجھے یاد دلائیں…',tomorrow:'کل 9:00',save:'محفوظ کریں',title:'عنوان',writeSth:'کچھ لکھیں…',addNote:'نوٹ شامل کریں',update:'اپ ڈیٹ',cancel:'منسوخ',untitled:'بلا عنوان',howDay:'آپ کا دن کیسا رہا؟',saveEntry:'تحریر محفوظ کریں',past:'پچھلی تحریریں',newTask:'نیا کام…',add:'شامل کریں',clearDone:'مکمل شدہ ہٹائیں',due:'مقررہ',overdue:'تاخیر',empty:'یہاں ابھی کچھ نہیں۔',done:'ہو گیا',snooze:'+10 منٹ',settings:'ترتیبات',language:'زبان',theme:'تھیم',auto:'خودکار',light:'روشن',dark:'گہرا',accent:'رنگ',alarm:'الارم کی طرح بجائیں',on:'آن',off:'آف',test:'الارم ٹیسٹ (5 سیکنڈ)',reminderT:'یاد دہانی',yourName:'آپ کا نام',editName:'نام تبدیل کریں',c_birthday:'سالگرہ',c_anniv:'یادگار دن',c_bill:'بل',c_appt:'ملاقات',c_call:'کال',c_trip:'سفر',c_exam:'امتحان',c_other:'دیگر',before:'پہلے یاد دلائیں',onTime:'وقت پر',repeat:'دہرائیں',once:'ایک بار',weekly:'ہفتہ وار',monthly:'ماہانہ',yearly:'سالانہ'},
-ar:{today:'اليوم',notes:'ملاحظات',diary:'اليوميات',tasks:'المهام',rem:'التذكيرات',gm:'صباح الخير',ga:'مرحباً',ge:'مساء الخير',nTasks:'مهام مفتوحة',nRem:'تذكيرات',nNotes:'ملاحظات',tasksDue:'مهام اليوم',nothingDue:'لا شيء مستحق اليوم. 🎉',comingUp:'القادم',noUp:'لا توجد تذكيرات قادمة.',wrote:'كتبت مدخل اليوم.',notYet:'لم تكتب اليوم بعد.',open:'فتح',write:'اكتب',addRem:'إضافة تذكير',remindMe:'ذكّرني بـ…',tomorrow:'غداً 9:00',save:'حفظ',title:'العنوان',writeSth:'اكتب شيئاً…',addNote:'إضافة ملاحظة',update:'تحديث',cancel:'إلغاء',untitled:'بدون عنوان',howDay:'كيف كان يومك؟',saveEntry:'حفظ المدخل',past:'المدخلات السابقة',newTask:'مهمة جديدة…',add:'إضافة',clearDone:'مسح المكتملة',due:'الموعد',overdue:'متأخرة',empty:'لا شيء هنا بعد.',done:'تم',snooze:'+10 دقائق',settings:'الإعدادات',language:'اللغة',theme:'السمة',auto:'تلقائي',light:'فاتح',dark:'داكن',accent:'اللون',alarm:'رنين كالمنبّه',on:'تشغيل',off:'إيقاف',test:'اختبار المنبّه (5 ثوانٍ)',reminderT:'تذكير',yourName:'اسمك',editName:'تعديل الاسم',c_birthday:'عيد ميلاد',c_anniv:'ذكرى سنوية',c_bill:'فاتورة',c_appt:'موعد',c_call:'مكالمة',c_trip:'رحلة',c_exam:'امتحان',c_other:'أخرى',before:'ذكّرني قبل',onTime:'في الوقت',repeat:'تكرار',once:'مرة واحدة',weekly:'أسبوعياً',monthly:'شهرياً',yearly:'سنوياً'},
-es:{today:'Hoy',notes:'Notas',diary:'Diario',tasks:'Tareas',rem:'Recordatorios',gm:'Buenos días',ga:'Buenas tardes',ge:'Buenas noches',nTasks:'tareas abiertas',nRem:'recordatorios',nNotes:'notas',tasksDue:'Tareas para hoy',nothingDue:'Nada pendiente hoy. 🎉',comingUp:'Próximamente',noUp:'No hay recordatorios próximos.',wrote:'Ya escribiste la entrada de hoy.',notYet:'Aún no has escrito hoy.',open:'Abrir',write:'Escribir',addRem:'Añadir recordatorio',remindMe:'Recuérdame…',tomorrow:'Mañana 9:00',save:'Guardar',title:'Título',writeSth:'Escribe algo…',addNote:'Añadir nota',update:'Actualizar',cancel:'Cancelar',untitled:'Sin título',howDay:'¿Cómo fue tu día?',saveEntry:'Guardar entrada',past:'Entradas anteriores',newTask:'Nueva tarea…',add:'Añadir',clearDone:'Borrar completadas',due:'Vence',overdue:'Atrasada',empty:'Aún no hay nada.',done:'Hecho',snooze:'+10 min',popup:'Activar avisos emergentes',ringNote:'Los recordatorios suenan mientras esta página esté abierta. Mantenla abierta en una pestaña.',settings:'Ajustes',language:'Idioma',theme:'Tema',auto:'Auto',light:'Claro',dark:'Oscuro',accent:'Color',alarm:'Sonar como alarma',on:'Sí',off:'No',test:'Probar alarma (5 s)',reminderT:'Recordatorio',yourName:'Tu nombre',editName:'Editar nombre',c_birthday:'Cumpleaños',c_anniv:'Aniversario',c_bill:'Factura',c_appt:'Cita',c_call:'Llamada',c_trip:'Viaje',c_exam:'Examen',c_other:'Otro',before:'Avisarme antes',onTime:'A la hora',repeat:'Repetir',once:'Una vez',weekly:'Semanal',monthly:'Mensual',yearly:'Anual'},
-pl:{today:'Dziś',notes:'Notatki',diary:'Dziennik',tasks:'Zadania',rem:'Przypomnienia',gm:'Dzień dobry',ga:'Dzień dobry',ge:'Dobry wieczór',nTasks:'otwarte zadania',nRem:'przypomnienia',nNotes:'notatki',tasksDue:'Zadania na dziś',nothingDue:'Na dziś nic nie zostało. 🎉',comingUp:'Nadchodzące',noUp:'Brak nadchodzących przypomnień.',wrote:'Dzisiejszy wpis jest już napisany.',notYet:'Dziś jeszcze nic nie napisano.',open:'Otwórz',write:'Pisz',addRem:'Dodaj przypomnienie',remindMe:'Przypomnij mi o…',tomorrow:'Jutro 9:00',save:'Zapisz',title:'Tytuł',writeSth:'Napisz coś…',addNote:'Dodaj notatkę',update:'Zaktualizuj',cancel:'Anuluj',untitled:'Bez tytułu',howDay:'Jak minął dzień?',saveEntry:'Zapisz wpis',past:'Poprzednie wpisy',newTask:'Nowe zadanie…',add:'Dodaj',clearDone:'Usuń ukończone',due:'Termin',overdue:'Po terminie',empty:'Na razie nic tu nie ma.',done:'Gotowe',snooze:'+10 min',popup:'Włącz powiadomienia',ringNote:'Przypomnienia dzwonią, gdy ta strona jest otwarta. Zostaw ją otwartą w karcie.',settings:'Ustawienia',language:'Język',theme:'Motyw',auto:'Auto',light:'Jasny',dark:'Ciemny',accent:'Kolor',alarm:'Dzwoń jak budzik',on:'Wł.',off:'Wył.',test:'Test alarmu (5 s)',reminderT:'Przypomnienie',yourName:'Twoje imię',editName:'Edytuj imię',c_birthday:'Urodziny',c_anniv:'Rocznica',c_bill:'Rachunek',c_appt:'Wizyta',c_call:'Telefon',c_trip:'Podróż',c_exam:'Egzamin',c_other:'Inne',before:'Przypomnij wcześniej',onTime:'O czasie',repeat:'Powtarzaj',once:'Raz',weekly:'Co tydzień',monthly:'Co miesiąc',yearly:'Co rok'},
-ml:{today:'ഇന്ന്',notes:'കുറിപ്പുകൾ',diary:'ഡയറി',tasks:'ടാസ്കുകൾ',rem:'ഓർമ്മപ്പെടുത്തലുകൾ',gm:'സുപ്രഭാതം',ga:'ശുഭ ഉച്ച',ge:'ശുഭ സായാഹ്നം',nTasks:'തുറന്ന ടാസ്കുകൾ',nRem:'ഓർമ്മപ്പെടുത്തലുകൾ',nNotes:'കുറിപ്പുകൾ',tasksDue:'ഇന്നത്തെ ടാസ്കുകൾ',nothingDue:'ഇന്ന് ഒന്നും ബാക്കിയില്ല. 🎉',comingUp:'വരാനിരിക്കുന്നത്',noUp:'വരാനിരിക്കുന്ന ഓർമ്മപ്പെടുത്തലുകളില്ല.',wrote:'ഇന്നത്തെ എൻട്രി എഴുതി.',notYet:'ഇന്ന് ഇതുവരെ എഴുതിയിട്ടില്ല.',open:'തുറക്കുക',write:'എഴുതുക',addRem:'ഓർമ്മപ്പെടുത്തൽ ചേർക്കുക',remindMe:'എന്നെ ഓർമ്മിപ്പിക്കുക…',tomorrow:'നാളെ 9:00',save:'സേവ് ചെയ്യുക',title:'തലക്കെട്ട്',writeSth:'എന്തെങ്കിലും എഴുതുക…',addNote:'കുറിപ്പ് ചേർക്കുക',update:'അപ്ഡേറ്റ്',cancel:'റദ്ദാക്കുക',untitled:'തലക്കെട്ടില്ല',howDay:'ഇന്നത്തെ ദിവസം എങ്ങനെയായിരുന്നു?',saveEntry:'എൻട്രി സേവ് ചെയ്യുക',past:'മുൻ എൻട്രികൾ',newTask:'പുതിയ ടാസ്ക്…',add:'ചേർക്കുക',clearDone:'പൂർത്തിയായവ നീക്കുക',due:'അവസാന തീയതി',overdue:'വൈകി',empty:'ഇവിടെ ഇതുവരെ ഒന്നുമില്ല.',done:'കഴിഞ്ഞു',snooze:'+10 മിനിറ്റ്',settings:'ക്രമീകരണങ്ങൾ',language:'ഭാഷ',theme:'തീം',auto:'ഓട്ടോ',light:'ലൈറ്റ്',dark:'ഡാർക്ക്',accent:'നിറം',alarm:'അലാറം പോലെ മുഴങ്ങുക',on:'ഓൺ',off:'ഓഫ്',test:'അലാറം പരിശോധന (5 സെക്കൻഡ്)',reminderT:'ഓർമ്മപ്പെടുത്തൽ',yourName:'നിങ്ങളുടെ പേര്',editName:'പേര് എഡിറ്റ് ചെയ്യുക',c_birthday:'ജന്മദിനം',c_anniv:'വാർഷികം',c_bill:'ബിൽ',c_appt:'അപ്പോയിന്റ്മെന്റ്',c_call:'കോൾ',c_trip:'യാത്ര',c_exam:'പരീക്ഷ',c_other:'മറ്റുള്ളവ',before:'മുമ്പ് ഓർമ്മിപ്പിക്കുക',onTime:'കൃത്യസമയത്ത്',repeat:'ആവർത്തനം',once:'ഒരിക്കൽ',weekly:'ആഴ്ചതോറും',monthly:'മാസംതോറും',yearly:'വർഷംതോറും'}};
+en:{today:'Today',notes:'Notes',diary:'Diary',tasks:'Tasks',rem:'Reminders',gm:'Good morning',ga:'Good afternoon',ge:'Good evening',nTasks:'open tasks',nRem:'reminders',nNotes:'notes',tasksDue:'Tasks due',nothingDue:'Nothing due today. 🎉',comingUp:'Coming up',noUp:'No upcoming reminders.',wrote:'You’ve written today’s entry.',notYet:'You haven’t written today yet.',open:'Open',write:'Write',addRem:'Add reminder',remindMe:'Remind me to…',tomorrow:'Tomorrow 9:00',save:'Save',title:'Title',writeSth:'Write something…',addNote:'Add note',update:'Update',cancel:'Cancel',untitled:'Untitled',howDay:'How was your day?',saveEntry:'Save entry',past:'Past entries',newTask:'New task…',add:'Add',clearDone:'Clear completed',due:'Due',overdue:'Overdue',empty:'Nothing here yet.',done:'Done',snooze:'+10 min',popup:'Enable pop-up alerts',ringNote:'Reminders ring while this page is open. Keep it open in a tab to be alerted on time.',settings:'Settings',language:'Language',theme:'Theme',auto:'Auto',light:'Light',dark:'Dark',accent:'Colour',alarm:'Ring like an alarm',on:'On',off:'Off',test:'Test alarm (5 sec)',reminderT:'Reminder',yourName:'Your name',editName:'Edit name',c_birthday:'Birthday',c_anniv:'Anniversary',c_bill:'Bill',c_appt:'Appointment',c_call:'Call',c_trip:'Trip',c_exam:'Exam',c_other:'Other',before:'Remind me before',onTime:'On time',repeat:'Repeat',once:'Once',weekly:'Weekly',monthly:'Monthly',yearly:'Yearly',setAlarm:'Set alarm',alarmT:'Alarm',nextAlarm:'Next alarm',noAlarms:'No alarms yet.',alarmLabel:'Label (optional)',solve:'Solve to stop the alarm',check:'Check',wrong:'Wrong answer, try again',puzzles:'Puzzles to solve',typeThis:'Type this code exactly'},
+hi:{today:'आज',notes:'नोट्स',diary:'डायरी',tasks:'कार्य',rem:'रिमाइंडर',gm:'सुप्रभात',ga:'नमस्कार',ge:'शुभ संध्या',nTasks:'खुले कार्य',nRem:'रिमाइंडर',nNotes:'नोट्स',tasksDue:'आज के कार्य',nothingDue:'आज कुछ बाकी नहीं। 🎉',comingUp:'आगामी',noUp:'कोई आगामी रिमाइंडर नहीं।',wrote:'आज की प्रविष्टि लिख ली गई है।',notYet:'आज अभी तक नहीं लिखा।',open:'खोलें',write:'लिखें',addRem:'रिमाइंडर जोड़ें',remindMe:'मुझे याद दिलाएं…',tomorrow:'कल 9:00',save:'सेव करें',title:'शीर्षक',writeSth:'कुछ लिखें…',addNote:'नोट जोड़ें',update:'अपडेट',cancel:'रद्द करें',untitled:'बिना शीर्षक',howDay:'आपका दिन कैसा रहा?',saveEntry:'प्रविष्टि सेव करें',past:'पिछली प्रविष्टियाँ',newTask:'नया कार्य…',add:'जोड़ें',clearDone:'पूरे हुए हटाएं',due:'देय',overdue:'देर',empty:'यहाँ अभी कुछ नहीं।',done:'हो गया',snooze:'+10 मिनट',settings:'सेटिंग्स',language:'भाषा',theme:'थीम',auto:'ऑटो',light:'लाइट',dark:'डार्क',accent:'रंग',alarm:'अलार्म की तरह बजाएं',on:'चालू',off:'बंद',test:'अलार्म टेस्ट (5 सेकंड)',reminderT:'रिमाइंडर',yourName:'आपका नाम',editName:'नाम बदलें',c_birthday:'जन्मदिन',c_anniv:'सालगिरह',c_bill:'बिल',c_appt:'अपॉइंटमेंट',c_call:'कॉल',c_trip:'यात्रा',c_exam:'परीक्षा',c_other:'अन्य',before:'पहले याद दिलाएं',onTime:'समय पर',repeat:'दोहराएं',once:'एक बार',weekly:'साप्ताहिक',monthly:'मासिक',yearly:'वार्षिक',setAlarm:'अलार्म सेट करें',alarmT:'अलार्म',nextAlarm:'अगला अलार्म',noAlarms:'अभी कोई अलार्म नहीं।',alarmLabel:'नाम (वैकल्पिक)',solve:'अलार्म बंद करने के लिए हल करें',check:'जांचें',wrong:'गलत उत्तर, फिर कोशिश करें',puzzles:'हल करने वाली पहेलियाँ',typeThis:'यह कोड ठीक वैसा ही लिखें'},
+ur:{today:'آج',notes:'نوٹس',diary:'ڈائری',tasks:'کام',rem:'یاد دہانیاں',gm:'صبح بخیر',ga:'السلام علیکم',ge:'شام بخیر',nTasks:'کھلے کام',nRem:'یاد دہانیاں',nNotes:'نوٹس',tasksDue:'آج کے کام',nothingDue:'آج کچھ باقی نہیں۔ 🎉',comingUp:'آنے والی',noUp:'کوئی آنے والی یاد دہانی نہیں۔',wrote:'آج کی تحریر لکھ لی گئی ہے۔',notYet:'آج ابھی نہیں لکھا۔',open:'کھولیں',write:'لکھیں',addRem:'یاد دہانی شامل کریں',remindMe:'مجھے یاد دلائیں…',tomorrow:'کل 9:00',save:'محفوظ کریں',title:'عنوان',writeSth:'کچھ لکھیں…',addNote:'نوٹ شامل کریں',update:'اپ ڈیٹ',cancel:'منسوخ',untitled:'بلا عنوان',howDay:'آپ کا دن کیسا رہا؟',saveEntry:'تحریر محفوظ کریں',past:'پچھلی تحریریں',newTask:'نیا کام…',add:'شامل کریں',clearDone:'مکمل شدہ ہٹائیں',due:'مقررہ',overdue:'تاخیر',empty:'یہاں ابھی کچھ نہیں۔',done:'ہو گیا',snooze:'+10 منٹ',settings:'ترتیبات',language:'زبان',theme:'تھیم',auto:'خودکار',light:'روشن',dark:'گہرا',accent:'رنگ',alarm:'الارم کی طرح بجائیں',on:'آن',off:'آف',test:'الارم ٹیسٹ (5 سیکنڈ)',reminderT:'یاد دہانی',yourName:'آپ کا نام',editName:'نام تبدیل کریں',c_birthday:'سالگرہ',c_anniv:'یادگار دن',c_bill:'بل',c_appt:'ملاقات',c_call:'کال',c_trip:'سفر',c_exam:'امتحان',c_other:'دیگر',before:'پہلے یاد دلائیں',onTime:'وقت پر',repeat:'دہرائیں',once:'ایک بار',weekly:'ہفتہ وار',monthly:'ماہانہ',yearly:'سالانہ',setAlarm:'الارم لگائیں',alarmT:'الارم',nextAlarm:'اگلا الارم',noAlarms:'ابھی کوئی الارم نہیں۔',alarmLabel:'نام (اختیاری)',solve:'الارم بند کرنے کے لیے حل کریں',check:'چیک کریں',wrong:'غلط جواب، دوبارہ کوشش کریں',puzzles:'حل کرنے کی پہیلیاں',typeThis:'یہ کوڈ بالکل ویسا ہی لکھیں'},
+ar:{today:'اليوم',notes:'ملاحظات',diary:'اليوميات',tasks:'المهام',rem:'التذكيرات',gm:'صباح الخير',ga:'مرحباً',ge:'مساء الخير',nTasks:'مهام مفتوحة',nRem:'تذكيرات',nNotes:'ملاحظات',tasksDue:'مهام اليوم',nothingDue:'لا شيء مستحق اليوم. 🎉',comingUp:'القادم',noUp:'لا توجد تذكيرات قادمة.',wrote:'كتبت مدخل اليوم.',notYet:'لم تكتب اليوم بعد.',open:'فتح',write:'اكتب',addRem:'إضافة تذكير',remindMe:'ذكّرني بـ…',tomorrow:'غداً 9:00',save:'حفظ',title:'العنوان',writeSth:'اكتب شيئاً…',addNote:'إضافة ملاحظة',update:'تحديث',cancel:'إلغاء',untitled:'بدون عنوان',howDay:'كيف كان يومك؟',saveEntry:'حفظ المدخل',past:'المدخلات السابقة',newTask:'مهمة جديدة…',add:'إضافة',clearDone:'مسح المكتملة',due:'الموعد',overdue:'متأخرة',empty:'لا شيء هنا بعد.',done:'تم',snooze:'+10 دقائق',settings:'الإعدادات',language:'اللغة',theme:'السمة',auto:'تلقائي',light:'فاتح',dark:'داكن',accent:'اللون',alarm:'رنين كالمنبّه',on:'تشغيل',off:'إيقاف',test:'اختبار المنبّه (5 ثوانٍ)',reminderT:'تذكير',yourName:'اسمك',editName:'تعديل الاسم',c_birthday:'عيد ميلاد',c_anniv:'ذكرى سنوية',c_bill:'فاتورة',c_appt:'موعد',c_call:'مكالمة',c_trip:'رحلة',c_exam:'امتحان',c_other:'أخرى',before:'ذكّرني قبل',onTime:'في الوقت',repeat:'تكرار',once:'مرة واحدة',weekly:'أسبوعياً',monthly:'شهرياً',yearly:'سنوياً',setAlarm:'ضبط منبّه',alarmT:'المنبّه',nextAlarm:'المنبّه التالي',noAlarms:'لا توجد منبّهات بعد.',alarmLabel:'التسمية (اختياري)',solve:'احلّ لإيقاف المنبّه',check:'تحقق',wrong:'إجابة خاطئة، حاول مرة أخرى',puzzles:'عدد الألغاز',typeThis:'اكتب هذا الرمز كما هو بالضبط'},
+es:{today:'Hoy',notes:'Notas',diary:'Diario',tasks:'Tareas',rem:'Recordatorios',gm:'Buenos días',ga:'Buenas tardes',ge:'Buenas noches',nTasks:'tareas abiertas',nRem:'recordatorios',nNotes:'notas',tasksDue:'Tareas para hoy',nothingDue:'Nada pendiente hoy. 🎉',comingUp:'Próximamente',noUp:'No hay recordatorios próximos.',wrote:'Ya escribiste la entrada de hoy.',notYet:'Aún no has escrito hoy.',open:'Abrir',write:'Escribir',addRem:'Añadir recordatorio',remindMe:'Recuérdame…',tomorrow:'Mañana 9:00',save:'Guardar',title:'Título',writeSth:'Escribe algo…',addNote:'Añadir nota',update:'Actualizar',cancel:'Cancelar',untitled:'Sin título',howDay:'¿Cómo fue tu día?',saveEntry:'Guardar entrada',past:'Entradas anteriores',newTask:'Nueva tarea…',add:'Añadir',clearDone:'Borrar completadas',due:'Vence',overdue:'Atrasada',empty:'Aún no hay nada.',done:'Hecho',snooze:'+10 min',popup:'Activar avisos emergentes',ringNote:'Los recordatorios suenan mientras esta página esté abierta. Mantenla abierta en una pestaña.',settings:'Ajustes',language:'Idioma',theme:'Tema',auto:'Auto',light:'Claro',dark:'Oscuro',accent:'Color',alarm:'Sonar como alarma',on:'Sí',off:'No',test:'Probar alarma (5 s)',reminderT:'Recordatorio',yourName:'Tu nombre',editName:'Editar nombre',c_birthday:'Cumpleaños',c_anniv:'Aniversario',c_bill:'Factura',c_appt:'Cita',c_call:'Llamada',c_trip:'Viaje',c_exam:'Examen',c_other:'Otro',before:'Avisarme antes',onTime:'A la hora',repeat:'Repetir',once:'Una vez',weekly:'Semanal',monthly:'Mensual',yearly:'Anual',setAlarm:'Poner alarma',alarmT:'Alarma',nextAlarm:'Próxima alarma',noAlarms:'Aún no hay alarmas.',alarmLabel:'Etiqueta (opcional)',solve:'Resuelve para detener la alarma',check:'Comprobar',wrong:'Respuesta incorrecta, inténtalo de nuevo',puzzles:'Acertijos a resolver',typeThis:'Escribe este código exactamente'},
+pl:{today:'Dziś',notes:'Notatki',diary:'Dziennik',tasks:'Zadania',rem:'Przypomnienia',gm:'Dzień dobry',ga:'Dzień dobry',ge:'Dobry wieczór',nTasks:'otwarte zadania',nRem:'przypomnienia',nNotes:'notatki',tasksDue:'Zadania na dziś',nothingDue:'Na dziś nic nie zostało. 🎉',comingUp:'Nadchodzące',noUp:'Brak nadchodzących przypomnień.',wrote:'Dzisiejszy wpis jest już napisany.',notYet:'Dziś jeszcze nic nie napisano.',open:'Otwórz',write:'Pisz',addRem:'Dodaj przypomnienie',remindMe:'Przypomnij mi o…',tomorrow:'Jutro 9:00',save:'Zapisz',title:'Tytuł',writeSth:'Napisz coś…',addNote:'Dodaj notatkę',update:'Zaktualizuj',cancel:'Anuluj',untitled:'Bez tytułu',howDay:'Jak minął dzień?',saveEntry:'Zapisz wpis',past:'Poprzednie wpisy',newTask:'Nowe zadanie…',add:'Dodaj',clearDone:'Usuń ukończone',due:'Termin',overdue:'Po terminie',empty:'Na razie nic tu nie ma.',done:'Gotowe',snooze:'+10 min',popup:'Włącz powiadomienia',ringNote:'Przypomnienia dzwonią, gdy ta strona jest otwarta. Zostaw ją otwartą w karcie.',settings:'Ustawienia',language:'Język',theme:'Motyw',auto:'Auto',light:'Jasny',dark:'Ciemny',accent:'Kolor',alarm:'Dzwoń jak budzik',on:'Wł.',off:'Wył.',test:'Test alarmu (5 s)',reminderT:'Przypomnienie',yourName:'Twoje imię',editName:'Edytuj imię',c_birthday:'Urodziny',c_anniv:'Rocznica',c_bill:'Rachunek',c_appt:'Wizyta',c_call:'Telefon',c_trip:'Podróż',c_exam:'Egzamin',c_other:'Inne',before:'Przypomnij wcześniej',onTime:'O czasie',repeat:'Powtarzaj',once:'Raz',weekly:'Co tydzień',monthly:'Co miesiąc',yearly:'Co rok',setAlarm:'Ustaw budzik',alarmT:'Budzik',nextAlarm:'Następny budzik',noAlarms:'Brak budzików.',alarmLabel:'Etykieta (opcjonalnie)',solve:'Rozwiąż, aby wyłączyć budzik',check:'Sprawdź',wrong:'Zła odpowiedź, spróbuj ponownie',puzzles:'Zagadki do rozwiązania',typeThis:'Wpisz dokładnie ten kod'},
+ml:{today:'ഇന്ന്',notes:'കുറിപ്പുകൾ',diary:'ഡയറി',tasks:'ടാസ്കുകൾ',rem:'ഓർമ്മപ്പെടുത്തലുകൾ',gm:'സുപ്രഭാതം',ga:'ശുഭ ഉച്ച',ge:'ശുഭ സായാഹ്നം',nTasks:'തുറന്ന ടാസ്കുകൾ',nRem:'ഓർമ്മപ്പെടുത്തലുകൾ',nNotes:'കുറിപ്പുകൾ',tasksDue:'ഇന്നത്തെ ടാസ്കുകൾ',nothingDue:'ഇന്ന് ഒന്നും ബാക്കിയില്ല. 🎉',comingUp:'വരാനിരിക്കുന്നത്',noUp:'വരാനിരിക്കുന്ന ഓർമ്മപ്പെടുത്തലുകളില്ല.',wrote:'ഇന്നത്തെ എൻട്രി എഴുതി.',notYet:'ഇന്ന് ഇതുവരെ എഴുതിയിട്ടില്ല.',open:'തുറക്കുക',write:'എഴുതുക',addRem:'ഓർമ്മപ്പെടുത്തൽ ചേർക്കുക',remindMe:'എന്നെ ഓർമ്മിപ്പിക്കുക…',tomorrow:'നാളെ 9:00',save:'സേവ് ചെയ്യുക',title:'തലക്കെട്ട്',writeSth:'എന്തെങ്കിലും എഴുതുക…',addNote:'കുറിപ്പ് ചേർക്കുക',update:'അപ്ഡേറ്റ്',cancel:'റദ്ദാക്കുക',untitled:'തലക്കെട്ടില്ല',howDay:'ഇന്നത്തെ ദിവസം എങ്ങനെയായിരുന്നു?',saveEntry:'എൻട്രി സേവ് ചെയ്യുക',past:'മുൻ എൻട്രികൾ',newTask:'പുതിയ ടാസ്ക്…',add:'ചേർക്കുക',clearDone:'പൂർത്തിയായവ നീക്കുക',due:'അവസാന തീയതി',overdue:'വൈകി',empty:'ഇവിടെ ഇതുവരെ ഒന്നുമില്ല.',done:'കഴിഞ്ഞു',snooze:'+10 മിനിറ്റ്',settings:'ക്രമീകരണങ്ങൾ',language:'ഭാഷ',theme:'തീം',auto:'ഓട്ടോ',light:'ലൈറ്റ്',dark:'ഡാർക്ക്',accent:'നിറം',alarm:'അലാറം പോലെ മുഴങ്ങുക',on:'ഓൺ',off:'ഓഫ്',test:'അലാറം പരിശോധന (5 സെക്കൻഡ്)',reminderT:'ഓർമ്മപ്പെടുത്തൽ',yourName:'നിങ്ങളുടെ പേര്',editName:'പേര് എഡിറ്റ് ചെയ്യുക',c_birthday:'ജന്മദിനം',c_anniv:'വാർഷികം',c_bill:'ബിൽ',c_appt:'അപ്പോയിന്റ്മെന്റ്',c_call:'കോൾ',c_trip:'യാത്ര',c_exam:'പരീക്ഷ',c_other:'മറ്റുള്ളവ',before:'മുമ്പ് ഓർമ്മിപ്പിക്കുക',onTime:'കൃത്യസമയത്ത്',repeat:'ആവർത്തനം',once:'ഒരിക്കൽ',weekly:'ആഴ്ചതോറും',monthly:'മാസംതോറും',yearly:'വർഷംതോറും',setAlarm:'അലാറം സെറ്റ് ചെയ്യുക',alarmT:'അലാറം',nextAlarm:'അടുത്ത അലാറം',noAlarms:'അലാറങ്ങളൊന്നുമില്ല.',alarmLabel:'ലേബൽ (ഓപ്ഷണൽ)',solve:'അലാറം നിർത്താൻ ഉത്തരം കണ്ടെത്തുക',check:'പരിശോധിക്കുക',wrong:'തെറ്റായ ഉത്തരം, വീണ്ടും ശ്രമിക്കുക',puzzles:'പരിഹരിക്കേണ്ട പസിലുകൾ',typeThis:'ഈ കോഡ് അതുപോലെ ടൈപ്പ് ചെയ്യുക'}};
 const LOCS={en:'en',hi:'hi-IN',ur:'ur-PK',ar:'ar',es:'es',pl:'pl',ml:'ml-IN'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='remember-app-v1';
-let S={notes:[],diary:[],tasks:[],rem:[],set:{}};
+let S={notes:[],diary:[],tasks:[],rem:[],alarms:[],set:{}};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-S.set=Object.assign({lang:'en',theme:'auto',accent:'',alarm:true,name:''},S.set||{});
+S.set=Object.assign({lang:'en',theme:'auto',accent:'',alarm:true,name:'',puz:'2',lastPuz:''},S.set||{});
+S.alarms=S.alarms||[];
 S.rem.forEach(r=>{r.lead=r.lead||[0];r.cat=r.cat||'other';r.repeat=r.repeat||'none';r.p=r.p||(r.pinged?[0]:[])});
 const t=k=>(T[S.set.lang]||T.en)[k]??T.en[k]??k;
 const LOC=()=>LOCS[S.set.lang]||'en';
 const LN=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications)||null;
 const APP=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)||null;
+const AL=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Alarm)||null;
 const SA=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SafeArea)||null;
 const chan=()=>S.set.alarm?'rem_alarm':'rem_soft';
 function nid(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2147483000+1}
@@ -158,12 +189,13 @@ async function setupNative(){
   }catch(e){}
   syncNative();
 }
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncNative()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncNative();syncAlarms()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const dtLocal=d=>`${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const todayStr=()=>ymd(new Date());
+const clampDay=v=>(v&&v<=todayStr())?v:todayStr();
 const fmtDT=s=>new Date(s).toLocaleString(LOC(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fmtD=s=>new Date(s+'T12:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const defaultRemTime=()=>{const d=new Date(Date.now()+3600e3);d.setMinutes(0,0,0);return dtLocal(d)};
@@ -187,7 +219,7 @@ const TABS=[['today','sun'],['rem','bell'],['notes','note'],['diary','book'],['t
 let tab='today',edit={notes:null},mood=0,diaryDate=todayStr(),focusId=null,showSet=false,quick=false,editName=false;
 const CATS={birthday:['🎂',{r:'yearly',l:[0,1440]}],anniv:['💍',{r:'yearly',l:[0,1440,10080]}],bill:['💳',{r:'monthly',l:[0,1440]}],appt:['🗓️',{r:'none',l:[0,60]}],call:['📞',{r:'none',l:[0]}],trip:['✈️',{r:'none',l:[0,1440]}],exam:['📚',{r:'none',l:[0,1440]}],other:['🔔',{r:'none',l:[0]}]};
 const newDraft=()=>({cat:'other',title:'',at:defaultRemTime(),leads:[0],repeat:'none'});
-let draft=newDraft();
+let draft=newDraft(),calOpen=false,calMonth={y:0,m:0},aform=false,draftAl={time:'07:00',label:'',days:[]},ring=null,alarmReady=!AL,syncedAt=0,beepT=null,ac=null;
 function setCat(k){const c=CATS[k][1];draft.cat=k;draft.repeat=c.r;draft.leads=[...c.l];if(k==='birthday'||k==='anniv')draft.at=draft.at.slice(0,11)+'09:00'}
 function mkRem(title,at,cat='other',repeat='none',lead=[0]){return{id:uid(),title,at,cat,repeat,lead:[...lead],p:[],done:false}}
 function leadUnit(m){return m%10080===0?['week',m/10080]:m%1440===0?['day',m/1440]:m%60===0?['hour',m/60]:['minute',m]}
@@ -221,7 +253,106 @@ function vSet(){
   <div class="lbl">${t('accent')}</div>
   <div class="sws">${cols.map(c=>`<button class="sw ${(s.accent||'#2d5b9a')===c?'on':''}" style="background:${c}" data-a="acc" data-id="${c}" aria-label="${c}"></button>`).join('')}</div>
   <div class="lbl">${t('alarm')}</div>${seg('alarm',s.alarm?'1':'0',[['1',t('on')],['0',t('off')]])}
+  <div class="lbl">${t('puzzles')}</div>${seg('puz',String(s.puz||'2'),[['1','1'],['2','2'],['3','3']])}
   </div>`;
+}
+
+function syncAlarms(){
+  if(!AL||!alarmReady)return;
+  syncedAt=Date.now();
+  try{AL.sync({alarms:S.alarms.map(a=>({id:a.id,h:a.h,m:a.m,days:a.days,label:a.label||'',on:!!a.on})),tAlarm:t('alarmT'),tSolve:t('solve')}).catch(()=>{})}catch(e){}
+}
+function applyAlarmState(st){
+  if(!st)return;
+  if(st.disabled&&Date.now()-syncedAt>3000){
+    const ids=String(st.disabled).split(',').filter(Boolean);let ch=false;
+    S.alarms.forEach(a=>{if(ids.includes(a.id)&&a.on){a.on=false;ch=true}});
+    if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+  }
+  if(st.ringing&&!ring)startRing(st.label||'');
+  else if(!st.ringing&&ring&&AL)closeRing();
+}
+function pollAlarm(){if(!AL)return;try{AL.getState().then(applyAlarmState).catch(()=>{})}catch(e){}}
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function newPuzzle(){
+  const kinds=['mul','chain','seq','alg','code'];
+  const pool=kinds.filter(k=>k!==S.set.lastPuz);
+  const k=pool[rnd(0,pool.length-1)];S.set.lastPuz=k;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(k==='mul'){const a=rnd(12,29),b=rnd(3,9);return{k,q:`${a} × ${b} = ?`,a:String(a*b)}}
+  if(k==='chain'){const a=rnd(40,99),b=rnd(11,39),c=rnd(5,25);return{k,q:`${a} + ${b} − ${c} = ?`,a:String(a+b-c)}}
+  if(k==='seq'){
+    const seq=[];
+    if(Math.random()<.5){const s0=rnd(3,20),d=rnd(3,9);for(let i=0;i<5;i++)seq.push(s0+d*i)}
+    else{const s0=rnd(2,5),d=rnd(2,3);for(let i=0;i<5;i++)seq.push(s0*Math.pow(d,i))}
+    const miss=rnd(1,3),ans=seq[miss];seq[miss]='?';return{k,q:seq.join(', '),a:String(ans)}
+  }
+  if(k==='alg'){const a=rnd(3,9),x=rnd(6,19);return{k,q:`${a} × ? = ${a*x}`,a:String(x)}}
+  const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=ch[rnd(0,ch.length-1)];
+  return{k:'code',q:c,a:c};
+}
+function webBeep(on){
+  clearInterval(beepT);beepT=null;
+  if(!on)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const play=()=>{for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1046;g.gain.value=.3;o.connect(g);g.connect(ac.destination);const t0=ac.currentTime+i*.23;o.start(t0);o.stop(t0+.14)}};
+    play();beepT=setInterval(play,1500);
+  }catch(e){}
+}
+function startRing(label){
+  ring={label,n:1,total:Math.max(1,Math.min(3,+S.set.puz||2)),pz:newPuzzle(),wrong:false,at:new Date()};
+  renderRing();
+  if(!AL)webBeep(true);
+}
+function closeRing(){
+  ring=null;const el=$('#ring');el.classList.remove('on');el.innerHTML='';
+  if(!AL)webBeep(false);
+}
+function renderRing(){
+  const el=$('#ring');if(!ring){el.classList.remove('on');el.innerHTML='';return}
+  const p=ring.pz,code=p.k==='code';
+  el.innerHTML=`<div class="rb"><div class="rtime">${ring.at.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}</div><div class="rlab">⏰ ${esc(ring.label||t('alarmT'))}</div>
+  <div class="m">${t('solve')} · ${ring.n}/${ring.total}</div>
+  ${code?`<div class="m">${t('typeThis')}</div>`:''}
+  <div class="rq ${code?'code':''}">${esc(p.q)}</div>
+  <input id="rans" ${code?'autocapitalize="characters" autocomplete="off" spellcheck="false"':'inputmode="numeric" pattern="[0-9]*" autocomplete="off"'} placeholder="…">
+  <div class="rw">${ring.wrong?t('wrong'):''}</div>
+  <button class="p big" data-a="rcheck">${t('check')}</button></div>`;
+  el.classList.add('on');
+  setTimeout(()=>{const i=$('#rans');if(i)i.focus()},60);
+}
+function checkRing(){
+  if(!ring)return;
+  const v=($('#rans')?$('#rans').value:'').trim().toUpperCase();
+  if(!v)return;
+  if(v===ring.pz.a.toUpperCase()){
+    if(ring.n>=ring.total){
+      const done=()=>{closeRing();save()};
+      if(AL){try{AL.stop().then(done).catch(()=>{})}catch(e){}}else done();
+    }else{ring.n++;ring.pz=newPuzzle();ring.wrong=false;renderRing()}
+  }else{ring.wrong=true;ring.pz=newPuzzle();renderRing()}
+}
+function nextFire(a){
+  if(!a.on)return null;const now=Date.now();
+  for(let add=0;add<=7;add++){const d=new Date();d.setDate(d.getDate()+add);d.setHours(a.h,a.m,0,0);
+    if(d.getTime()>now&&(!a.days.length||a.days.includes(d.getDay())))return d}
+  return null;
+}
+const tfmt=(h,m)=>new Date(2000,0,1,h,m).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+function alarmForm(){
+  const wf=new Intl.DateTimeFormat(LOC(),{weekday:'short'});
+  return `<div class="card form"><input type="time" id="at" value="${draftAl.time}"><input id="al" placeholder="${t('alarmLabel')}" value="${esc(draftAl.label)}" maxlength="40">
+  <div class="chips">${[0,1,2,3,4,5,6].map(d=>`<button class="chip ${draftAl.days.includes(d)?'on':''}" data-a="aday" data-id="${d}">${wf.format(new Date(2024,0,7+d))}</button>`).join('')}</div>
+  ${draftAl.days.length?'':`<div class="m">${t('once')}</div>`}
+  <button class="p" data-a="asave">${ic('check')} ${t('save')}</button></div>`;
+}
+function alarmsHTML(){
+  const wf=new Intl.DateTimeFormat(LOC(),{weekday:'short'});
+  const nxt=S.alarms.map(nextFire).filter(Boolean).sort((a,b)=>a-b)[0];
+  const rows=[...S.alarms].sort((a,b)=>a.h*60+a.m-(b.h*60+b.m)).map(a=>`<div class="card item"><div class="body"><div class="atime ${a.on?'':'off'}">${tfmt(a.h,a.m)}</div><div class="m">${a.label?esc(a.label)+' · ':''}${a.days.length?a.days.map(d=>wf.format(new Date(2024,0,7+d))).join(' '):t('once')}</div></div>
+  <button class="tg ${a.on?'on':''}" data-a="atog" data-id="${a.id}" aria-label="On/off"></button><button class="ic" data-a="adel" data-id="${a.id}" aria-label="Delete">${ic('trash')}</button></div>`).join('');
+  return `<h2>${t('alarmT')}</h2>${nxt?`<div class="m" style="margin:-4px 0 10px">${t('nextAlarm')}: ${wf.format(nxt)} ${tfmt(nxt.getHours(),nxt.getMinutes())} · ${rel(nxt.toISOString())}</div>`:''}${rows||`<div class="card m">${t('noAlarms')}</div>`}`;
 }
 function vToday(){
   const td=todayStr(),open=S.tasks.filter(x=>!x.done);
@@ -236,9 +367,11 @@ function vToday(){
   <div class="row"><button data-a="qset" data-id="10">+10m</button><button data-a="qset" data-id="60">+1h</button><button data-a="qset" data-id="tom">${t('tomorrow')}</button></div>
   <input type="datetime-local" id="qa" value="${defaultRemTime()}">
   <button class="p" data-a="qsave">${ic('check')} ${t('save')}</button></div>`:''}
+  <button class="big" data-a="atoggle">${ic('alarm')} ${t('setAlarm')}</button>
+  ${aform?alarmForm():''}
   ${alertsHTML()}
   <div class="stats"><button class="card stat" data-a="go" data-id="tasks"><b>${open.length}</b><span class="m">${t('nTasks')}</span></button><button class="card stat" data-a="go" data-id="rem"><b>${S.rem.filter(r=>!r.done).length}</b><span class="m">${t('nRem')}</span></button><button class="card stat" data-a="go" data-id="notes"><b>${S.notes.length}</b><span class="m">${t('nNotes')}</span></button></div>
-  <h2>${t('tasksDue')}</h2>${due.length?due.map(x=>taskRow(x,true)).join(''):`<div class="card m">${t('nothingDue')}</div>`}
+  ${alarmsHTML()}<h2>${t('tasksDue')}</h2>${due.length?due.map(x=>taskRow(x,true)).join(''):`<div class="card m">${t('nothingDue')}</div>`}
   <h2>${t('comingUp')}</h2>${up.length?up.map(r=>remRow(r,true)).join(''):`<div class="card m">${t('noUp')}</div>`}
   <h2>${t('diary')}</h2><div class="card row"><span class="m" style="flex:2">${hasDiary?t('wrote'):t('notYet')}</span><button data-a="go" data-id="diary">${ic('book')} ${hasDiary?t('open'):t('write')}</button></div>`;
 }
@@ -250,12 +383,26 @@ function vNotes(){
   ${S.notes.length?[...S.notes].sort((a,b)=>b.ts-a.ts).map(n=>`<div class="card item"><div class="body"><div class="t">${esc(n.title)||t('untitled')}</div><div class="txt">${esc(n.body)}</div><div class="m">${new Date(n.ts).toLocaleDateString(LOC())}</div></div>
   <button class="ic" data-a="nedit" data-id="${n.id}" aria-label="Edit">${ic('edit')}</button><button class="ic" data-a="ndel" data-id="${n.id}" aria-label="Delete">${ic('trash')}</button></div>`).join(''):`<div class="empty">${t('empty')}</div>`}`;
 }
+function gotoDay(ds){diaryDate=clampDay(ds);const e=S.diary.find(x=>x.date===diaryDate);mood=e?.mood||0}
+function calHTML(){
+  const y=calMonth.y,m=calMonth.m,nw=new Date(),atNow=(y===nw.getFullYear()&&m===nw.getMonth()+1);
+  const first=new Date(y,m-1,1),dim=new Date(y,m,0).getDate(),tdy=todayStr();
+  const wf=new Intl.DateTimeFormat(LOC(),{weekday:'narrow'});
+  const wd=[0,1,2,3,4,5,6].map(i=>wf.format(new Date(2024,0,7+i)));
+  const title=new Intl.DateTimeFormat(LOC(),{month:'long',year:'numeric'}).format(first);
+  let cells='';for(let i=0;i<first.getDay();i++)cells+='<span></span>';
+  for(let d=1;d<=dim;d++){const ds=`${y}-${pad(m)}-${pad(d)}`,fut=ds>tdy;
+    cells+=`<button class="cd ${ds===diaryDate?'sel':''} ${ds===tdy?'today':''} ${S.diary.some(x=>x.date===ds)?'has':''}" ${fut?'disabled':`data-a="dpick" data-id="${ds}"`}>${d}</button>`}
+  return `<div class="cal"><div class="calh"><button class="ic" data-a="cprev" aria-label="Previous month">${ic('left')}</button><span class="t">${title}</span><button class="ic" data-a="cnext" aria-label="Next month" ${atNow?'disabled':''}>${ic('right')}</button></div><div class="calg wd">${wd.map(x=>`<span>${x}</span>`).join('')}</div><div class="calg">${cells}</div></div>`;
+}
 function vDiary(){
   const e=S.diary.find(d=>d.date===diaryDate);
   const em=['😞','😕','😐','🙂','😄'];
   if(e&&!mood)mood=e.mood||0;
+  const isToday=diaryDate>=todayStr();
+  const dateRow=`<div class="datebar"><button class="ic" data-a="dprev" aria-label="Previous day">${ic('left')}</button><button class="datebtn" data-a="dcal">${new Date(diaryDate+'T12:00').toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</button><button class="ic" data-a="dnext" aria-label="Next day" ${isToday?'disabled':''}>${ic('right')}</button></div>${calOpen?calHTML():''}`;
   return `<h1>${ic('book')} ${t('diary')}</h1>
-  <div class="card form"><input type="date" id="dd" value="${diaryDate}" max="${todayStr()}">
+  <div class="card form">${dateRow}
   <div class="moods">${em.map((m,i)=>`<button class="${mood===i+1?'on':''}" data-a="mood" data-id="${i+1}" aria-label="Mood ${i+1}">${m}</button>`).join('')}</div>
   <textarea id="dt" style="min-height:140px" placeholder="${t('howDay')}">${esc(e?.text)}</textarea>
   <button class="p" data-a="dsave">${ic('check')} ${t('saveEntry')}</button></div>
@@ -315,6 +462,7 @@ const val=id=>($('#'+id)?.value||'').trim();
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id;
+  if(aform){const a1=$('#at'),a2=$('#al');if(a1)draftAl.time=a1.value;if(a2)draftAl.label=a2.value}
   if(tab==='rem'){const x1=$('#rt'),x2=$('#ra');if(x1)draft.title=x1.value;if(x2&&x2.value)draft.at=x2.value}
   if(a==='go'){nav(id);return}
   else if(a==='sett'){
@@ -338,9 +486,20 @@ document.addEventListener('click',ev=>{
   else if(a==='nedit'){edit.notes=id}
   else if(a==='ncancel'){edit.notes=null}
   else if(a==='ndel'){S.notes=S.notes.filter(n=>n.id!==id)}
-  else if(a==='mood'){diaryDate=$('#dd').value||diaryDate;const txt=$('#dt').value;mood=mood===+id?0:+id;
+  else if(a==='dprev'||a==='dnext'){const d=new Date(diaryDate+'T12:00');d.setDate(d.getDate()+(a==='dprev'?-1:1));gotoDay(ymd(d));render();return}
+  else if(a==='dcal'){calOpen=!calOpen;const p=diaryDate.split('-').map(Number);calMonth={y:p[0],m:p[1]};render();return}
+  else if(a==='dpick'){gotoDay(id);calOpen=false;render();return}
+  else if(a==='cprev'||a==='cnext'){let y=calMonth.y,m=calMonth.m+(a==='cprev'?-1:1);if(m<1){m=12;y--}if(m>12){m=1;y++}const nw=new Date();if(y>nw.getFullYear()||(y===nw.getFullYear()&&m>nw.getMonth()+1))return;calMonth={y,m};render();return}
+  else if(a==='rcheck'){checkRing();return}
+  else if(a==='atoggle'){aform=!aform;render();return}
+  else if(a==='aday'){const d=+id,i=draftAl.days.indexOf(d);if(i>=0)draftAl.days.splice(i,1);else draftAl.days.push(d);render();return}
+  else if(a==='asave'){const tm=(draftAl.time||'').split(':');if(tm.length<2||isNaN(+tm[0])||isNaN(+tm[1]))return;
+    S.alarms.push({id:uid(),h:+tm[0],m:+tm[1],days:[...draftAl.days].sort(),label:(draftAl.label||'').trim(),on:true});draftAl={time:'07:00',label:'',days:[]};aform=false}
+  else if(a==='atog'){const x=S.alarms.find(x=>x.id===id);if(x)x.on=!x.on}
+  else if(a==='adel'){S.alarms=S.alarms.filter(x=>x.id!==id)}
+  else if(a==='mood'){const txt=$('#dt').value;mood=mood===+id?0:+id;
     render();$('#dt').value=txt;return}
-  else if(a==='dsave'){const text=val('dt');diaryDate=$('#dd').value||diaryDate;if(!text)return;
+  else if(a==='dsave'){const text=val('dt');diaryDate=clampDay(diaryDate);if(!text)return;
     const e=S.diary.find(d=>d.date===diaryDate);
     if(e){e.text=text;e.mood=mood}else S.diary.push({date:diaryDate,text,mood});
     diaryDate=todayStr();mood=0}
@@ -362,13 +521,16 @@ document.addEventListener('click',ev=>{
   else if(a==='perm'){try{Notification.requestPermission().then(render)}catch(e){}return}
   save();render();
 });
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='rans'){e.preventDefault();checkRing()}});
 document.addEventListener('change',ev=>{
   const el=ev.target;
   if(el.dataset&&el.dataset.s==='lang'){S.set.lang=el.value;applySet();save();render()}
-  else if(el.id==='dd'){const txt=$('#dt').value;diaryDate=el.value||todayStr();const e=S.diary.find(d=>d.date===diaryDate);mood=e?.mood||0;render();if(!e)$('#dt').value=txt}
+  
 });
 function tick(){
   let changed=false;const now=Date.now();
+  if(!AL&&!ring){const d=new Date(),key=ymd(d)+' '+d.getHours()+':'+d.getMinutes();
+    S.alarms.forEach(a=>{if(a.on&&a.h===d.getHours()&&a.m===d.getMinutes()&&(!a.days.length||a.days.includes(d.getDay()))&&a.last!==key){a.last=key;if(!a.days.length)a.on=false;startRing(a.label);changed=true}})}
   S.rem.forEach(r=>{
     if(r.repeat!=='none'&&new Date(r.at)<now-864e5){bump(r);changed=true}
     if(r.done)return;
@@ -384,7 +546,7 @@ function tick(){
 }
 function fromHash(){const h=location.hash.slice(1);return TABS.some(x=>x[0]===h)?h:'today'}
 function nav(k){
-  if(k==='diary'){diaryDate=todayStr();mood=0}
+  if(k==='diary'){diaryDate=todayStr();mood=0;calOpen=false}
   edit.notes=null;showSet=false;
   if(location.hash.slice(1)===k||(k==='today'&&!location.hash)){tab=k;render()}else location.hash=k;
 }
@@ -392,11 +554,13 @@ window.addEventListener('popstate',()=>{if(showSet){showSet=false;render()}});
 window.addEventListener('hashchange',()=>{tab=fromHash();edit.notes=null;showSet=false;render()});
 tab=fromHash();
 if(APP){APP.addListener('backButton',()=>{
+  if(ring)return;
   if(showSet){showSet=false;render();return}
   if(tab!=='today'){nav('today');return}
   APP.exitApp();
 })}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncBars)}catch(e){}
+if(AL){try{AL.getState().then(applyAlarmState).catch(()=>{}).finally(()=>{alarmReady=true;syncAlarms()})}catch(e){alarmReady=true}setInterval(pollAlarm,1000)}
 applySet();render();setupNative();tick();setInterval(tick,10000);
 </script>
 </body>
