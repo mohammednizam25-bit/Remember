@@ -23,6 +23,8 @@ jobs:
         run: npm install
       - name: Create Android project
         run: npx cap add android
+      - name: Number this build so it can update the old one
+        run: sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
       - name: Add alarm sound
         run: |
           mkdir -p android/app/src/main/res/raw
@@ -38,6 +40,9 @@ jobs:
           mkdir -p native
           unzip -o native.zip -d native
           cp native/*.java android/app/src/main/java/com/remember/app/
+          cp native/raw/*.wav android/app/src/main/res/raw/
+          mkdir -p android/app/src/main/res/xml
+          cp native/docs_paths.xml android/app/src/main/res/xml/
           python3 - <<'PY'
           p = 'android/app/src/main/AndroidManifest.xml'
           s = open(p).read()
@@ -47,6 +52,13 @@ jobs:
           PY
       - name: Sync web files
         run: npx cap sync android
+      - name: Sign with your permanent key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Add the KEYSTORE_B64 secret in the repository Settings first"; exit 1; }
+          mkdir -p ~/.android
+          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
       - name: Build debug APK
         run: |
           cd android
