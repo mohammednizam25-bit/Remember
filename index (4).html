@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remember — notes, diary, tasks &amp; reminders</title>
+<meta name="claude:search" content="A simple personal organizer with five tabs: Today, Notes, Diary, Tasks and Reminders. Quick add reminder button, alarm-style reminders, and a settings panel for language, theme and accent colour. Clean minimal look with line icons.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f3ee;--card:#fffdf9;--ink:#1c2230;--mute:#6f7480;--line:#e6e1d6;--accent:#2d5b9a;--accent-ink:#fff;--warn:#b4431a;--warn-bg:#fbefe7;--ok:#2f7d57;--shadow:0 1px 2px rgba(28,34,48,.05),0 6px 18px rgba(28,34,48,.06);--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+box-sizing:border-box;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--card:#1b2028;--ink:#eceff4;--mute:#9aa3b2;--line:#2a313c;--accent:#7fa6e3;--accent-ink:#0e1218;--warn:#ff9f6b;--warn-bg:#33221a;--ok:#6fcf9a;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151b;--card:#1b2028;--ink:#eceff4;--mute:#9aa3b2;--line:#2a313c;--accent:#7fa6e3;--accent-ink:#0e1218;--warn:#ff9f6b;--warn-bg:#33221a;--ok:#6fcf9a;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+.app{max-width:640px;margin:0 auto;padding:24px 18px 104px}
+h1{font:600 27px/1.2 var(--serif);letter-spacing:-.01em;margin:6px 0 16px;display:flex;align-items:center;gap:10px}
+h1 svg.i{color:var(--accent);width:24px;height:24px}
+h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);font-weight:600;margin:28px 0 12px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.form{display:flex;flex-direction:column;gap:10px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(127,140,170,.22)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .1s,background .15s,box-shadow .15s}
+button:active{transform:scale(.97)}
+button.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;letter-spacing:.01em;box-shadow:0 3px 10px rgba(28,34,48,.18)}
+button.big{width:100%;padding:14px;font-size:16px;border-radius:14px;margin-bottom:12px}
+button.ic{padding:6px;border:none;background:none;color:var(--mute);flex:none;box-shadow:none}
+button.ic:hover{color:var(--ink)}
+#bar{display:flex;align-items:center;gap:14px;direction:ltr;margin:0 0 26px}
+button.menu{width:40px;height:40px;padding:0;border-radius:12px;box-shadow:var(--shadow)}
+.brand{font:600 18px var(--serif);letter-spacing:.06em}
+.sett{position:fixed;top:0;left:0;bottom:0;width:min(84vw,320px);z-index:30;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.18);padding:calc(24px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 18px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));transform:translateX(-105%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
+.sett.open{transform:none;visibility:visible;transition:transform .3s ease,visibility 0s}
+.ovl{position:fixed;inset:0;z-index:20;background:rgba(10,14,20,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+.ovl.open{opacity:1;pointer-events:auto}
+.dh{display:flex;align-items:center;gap:14px;direction:ltr;margin-bottom:14px}
+.sett{font-size:13.5px}
+.sett .lbl{font-size:10px;margin-top:4px}
+.sett .form{gap:7px}
+.sett select,.sett .seg button,.sett .form>button{font-size:12.5px;padding:6px 9px;border-radius:9px}
+.sett .sws{gap:9px}
+.sett .sw{width:22px;height:22px;padding:0;border-width:2px}
+.sett svg.i{width:16px;height:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 11px;border-radius:999px;font-size:13px;flex:none}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.prof{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.av{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font:600 20px var(--serif);flex:none}
+.pn{flex:1;min-width:0}
+.pn .t{font:600 16px var(--serif)}
+.sett .lnk{border:none;background:none;padding:2px 0;color:var(--accent);font-size:12px;box-shadow:none;gap:5px;justify-content:flex-start}
+.sett .row button,.sett .pn input{font-size:12.5px;padding:6px 9px;border-radius:9px}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);font-weight:600;margin-top:6px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:9px 6px}
+.seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sws{display:flex;gap:12px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.sw.on{box-shadow:0 0 0 2.5px var(--ink)}
+.item{display:flex;gap:12px;align-items:flex-start}
+.item .body{flex:1;min-width:0}
+.t{font-weight:600;overflow-wrap:anywhere}
+.m{color:var(--mute);font-size:13px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}
+.done .t{text-decoration:line-through;color:var(--mute)}
+.chk{width:24px;height:24px;border:1.8px solid var(--mute);border-radius:50%;background:none;padding:0;margin-top:0;flex:none;color:var(--accent-ink);box-shadow:none}
+.done .chk{background:var(--ok);border-color:var(--ok)}
+.chk svg{width:14px;height:14px;stroke-width:3}
+.late{color:var(--warn)}
+.alert{background:var(--warn-bg);border:1px solid var(--warn);border-radius:16px;padding:13px 16px;margin-bottom:12px}
+.alert .t{color:var(--warn);display:flex;gap:6px;align-items:center}
+.empty{text-align:center;color:var(--mute);padding:30px 0;font:italic 17px var(--serif)}
+.moods{display:flex;gap:6px}
+.moods button{flex:1;font-size:22px;padding:7px}
+.moods button.on{background:var(--accent);border-color:var(--accent)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));display:flex;justify-content:center;gap:2px}
+nav button{flex:1;min-width:0;max-width:120px;flex-direction:column;gap:3px;border:none;background:none;color:var(--mute);font-size:11px;padding:7px 2px;box-shadow:none}
+nav button.on{color:var(--accent);font-weight:600}
+nav button.on::after{content:"";width:18px;height:3px;border-radius:3px;background:var(--accent)}
+nav button.nf svg.i{box-sizing:content-box;width:24px;height:24px;padding:10px;border-radius:50%;margin-top:-18px;color:var(--accent);background:var(--card);box-shadow:0 0 0 1px var(--line),0 4px 14px rgba(28,34,48,.22)}
+nav button.nf.on svg.i{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 14px rgba(28,34,48,.3)}
+nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{display:flex;gap:10px}
+.stats .card{flex:1;text-align:center;margin:0;padding:14px 8px}
+.stat{display:block;font:inherit;color:inherit;cursor:pointer}
+.stats b{font:600 30px/1.1 var(--serif);display:block;color:var(--accent)}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.link{cursor:pointer}.link .t{color:var(--accent)}
+.datebar{display:flex;align-items:center;gap:6px;direction:ltr}
+.datebtn{flex:1;font-weight:600;padding:11px 8px}
+button.ic[disabled]{opacity:.3;cursor:default}
+.cal{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;background:var(--bg)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;direction:ltr}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:ltr;text-align:center}
+.calg.wd{font-size:11px;color:var(--mute);margin-bottom:4px}
+.cd{height:38px;padding:0;border-radius:50%;border:none;background:none;position:relative;font-size:14px;box-shadow:none}
+.cd.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cd.sel{background:var(--accent);color:var(--accent-ink)}
+.cd.has::after{content:"";position:absolute;bottom:4px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.cd:disabled{opacity:.28;cursor:default}
+.tg{width:46px;height:26px;border-radius:13px;padding:0;position:relative;flex:none;background:var(--line);border:none;align-self:center;box-shadow:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg.on{background:var(--accent)}.tg.on::after{transform:translateX(20px)}
+.atime{font:600 30px/1.1 var(--serif)}.atime.off{color:var(--mute)}
+.ring{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;overflow-y:auto;padding:calc(24px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 24px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+.ring.on{display:flex;flex-direction:column;justify-content:center}
+.rb{max-width:420px;width:100%;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:12px}
+.rtime{font:600 64px/1 var(--serif);color:var(--accent)}
+.rlab{font:600 20px var(--serif)}
+.rq{font:600 38px/1.3 var(--serif);margin:10px 0}
+.rq.code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;font-size:42px}
+.rb input{text-align:center;font-size:24px;padding:14px}
+.rw{color:var(--warn);min-height:22px;font-weight:600}
+.viewer{position:fixed;inset:0;z-index:90;background:var(--bg);display:none;flex-direction:column;padding:calc(24px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 18px calc(16px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+.viewer.on{display:flex}
+.vh{display:flex;align-items:center;gap:14px;margin-bottom:12px;direction:ltr}
+.vt{min-width:0}
+.vb{flex:1;overflow:auto;display:flex}
+.va{margin-top:12px}
+.dlg{position:fixed;inset:0;z-index:95;background:rgba(10,14,20,.55);display:none;align-items:center;justify-content:center;padding:24px}
+.dlg.on{display:flex}
+.dbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.dbox .t{font:600 18px var(--serif)}
+.dn{margin:12px 0 4px;font-weight:600;overflow-wrap:anywhere;color:var(--accent)}
+.vimg{max-width:100%;max-height:100%;margin:auto;border-radius:10px;object-fit:contain}
+.vimg.z{max-width:none;max-height:none;width:220%}
+.hl{outline:2px solid var(--accent);animation:fl 2.5s ease-out}
+@keyframes fl{from{background:var(--warn-bg)}to{background:var(--card)}}
+</style>
+</head>
+<body>
+<div class="app"><div id="bar"></div><div class="ovl" id="ovl" data-a="sett"></div><aside class="sett" id="sett"></aside><div id="main"></div></div>
+<nav id="nav"></nav>
+<div id="ring" class="ring"></div>
+<div id="viewer" class="viewer"></div>
+<div id="dlg" class="dlg" data-a="fdcancel"></div>
+<input type="file" id="pick" hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt">
+<input type="file" id="cam" hidden accept="image/*" capture="environment">
+<script>
+const P={
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+note:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M20 17v4H6.5A2.5 2.5 0 0 1 4 18.5"/>',
+task:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+menu:'<path d="M4 6h16M4 12h12M4 18h8"/>',
+close:'<path d="M18 6 6 18M6 6l12 12"/>',
+alarm:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/>',
+share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+paperclip:'<path d="m21.4 11.6-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+left:'<path d="m15 18-6-6 6-6"/>',
+right:'<path d="m9 18 6-6-6-6"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
+const T={
+en:{today:'Today',notes:'Notes',diary:'Diary',tasks:'Tasks',rem:'Reminders',gm:'Good morning',ga:'Good afternoon',ge:'Good evening',nTasks:'open tasks',nRem:'reminders',nNotes:'notes',tasksDue:'Tasks due',nothingDue:'Nothing due today. 🎉',comingUp:'Coming up',noUp:'No upcoming reminders.',wrote:'You’ve written today’s entry.',notYet:'You haven’t written today yet.',open:'Open',write:'Write',addRem:'Add reminder',remindMe:'Remind me to…',tomorrow:'Tomorrow 9:00',save:'Save',title:'Title',writeSth:'Write something…',addNote:'Add note',update:'Update',cancel:'Cancel',untitled:'Untitled',howDay:'How was your day?',saveEntry:'Save entry',past:'Past entries',newTask:'New task…',add:'Add',clearDone:'Clear completed',due:'Due',overdue:'Overdue',empty:'Nothing here yet.',done:'Done',snooze:'+10 min',popup:'Enable pop-up alerts',ringNote:'Reminders ring while this page is open. Keep it open in a tab to be alerted on time.',settings:'Settings',language:'Language',theme:'Theme',auto:'Auto',light:'Light',dark:'Dark',accent:'Colour',alarm:'Ring like an alarm',on:'On',off:'Off',test:'Test alarm (5 sec)',reminderT:'Reminder',yourName:'Your name',editName:'Edit name',c_birthday:'Birthday',c_anniv:'Anniversary',c_bill:'Bill',c_appt:'Appointment',c_call:'Call',c_trip:'Trip',c_exam:'Exam',c_other:'Other',before:'Remind me before',onTime:'On time',repeat:'Repeat',once:'Once',weekly:'Weekly',monthly:'Monthly',yearly:'Yearly',setAlarm:'Set alarm',alarmT:'Alarm',nextAlarm:'Next alarm',noAlarms:'No alarms yet.',alarmLabel:'Label (optional)',solve:'Solve to stop the alarm',check:'Check',wrong:'Wrong answer, try again',puzzles:'Puzzles to solve',typeThis:'Type this code exactly',tune:'Alarm tune',tPhone:'Phone default',tClassic:'Classic beep',tGentle:'Gentle chimes',tSunrise:'Sunrise',tPulse:'Energizer',play:'Preview',rampNote:'Starts soft and gets louder',files:'Files',addFile:'Add document',fileTitle:'Title (e.g. My passport)',docType:'Document type',chooseFile:'Choose file',takePhoto:'Take photo',noFiles:'No documents saved yet.',tooBig:'File is too big (max 20 MB)',noApp:'No app found to open this file',needFile:'Choose a file and add a title',dPassport:'Passport',dLicence:'Driving licence',dId:'ID card',dCert:'Certificate',dIns:'Insurance',dOther:'Other',dCard:'Credit/Debit card',bankName:'Bank name',delTitle:'Delete this document?',delText:'This can’t be undone.',delBtn:'Delete',share:'Share',locked:'Files are locked',lockedSub:'Use your phone’s screen lock to open them',unlock:'Unlock',unlockSub:'Confirm it’s you',noLockSet:'Tip: set a screen lock on your phone to protect these documents',setupTitle:'Let the alarm open the app by itself',allowOverlay:'Allow display over other apps',allowFull:'Allow full-screen alerts',appSettings:'App settings',setupNote:'On Xiaomi phones also turn on “Display pop-up windows while running in the background”.'},
+hi:{today:'आज',notes:'नोट्स',diary:'डायरी',tasks:'कार्य',rem:'रिमाइंडर',gm:'सुप्रभात',ga:'नमस्कार',ge:'शुभ संध्या',nTasks:'खुले कार्य',nRem:'रिमाइंडर',nNotes:'नोट्स',tasksDue:'आज के कार्य',nothingDue:'आज कुछ बाकी नहीं। 🎉',comingUp:'आगामी',noUp:'कोई आगामी रिमाइंडर नहीं।',wrote:'आज की प्रविष्टि लिख ली गई है।',notYet:'आज अभी तक नहीं लिखा।',open:'खोलें',write:'लिखें',addRem:'रिमाइंडर जोड़ें',remindMe:'मुझे याद दिलाएं…',tomorrow:'कल 9:00',save:'सेव करें',title:'शीर्षक',writeSth:'कुछ लिखें…',addNote:'नोट जोड़ें',update:'अपडेट',cancel:'रद्द करें',untitled:'बिना शीर्षक',howDay:'आपका दिन कैसा रहा?',saveEntry:'प्रविष्टि सेव करें',past:'पिछली प्रविष्टियाँ',newTask:'नया कार्य…',add:'जोड़ें',clearDone:'पूरे हुए हटाएं',due:'देय',overdue:'देर',empty:'यहाँ अभी कुछ नहीं।',done:'हो गया',snooze:'+10 मिनट',settings:'सेटिंग्स',language:'भाषा',theme:'थीम',auto:'ऑटो',light:'लाइट',dark:'डार्क',accent:'रंग',alarm:'अलार्म की तरह बजाएं',on:'चालू',off:'बंद',test:'अलार्म टेस्ट (5 सेकंड)',reminderT:'रिमाइंडर',yourName:'आपका नाम',editName:'नाम बदलें',c_birthday:'जन्मदिन',c_anniv:'सालगिरह',c_bill:'बिल',c_appt:'अपॉइंटमेंट',c_call:'कॉल',c_trip:'यात्रा',c_exam:'परीक्षा',c_other:'अन्य',before:'पहले याद दिलाएं',onTime:'समय पर',repeat:'दोहराएं',once:'एक बार',weekly:'साप्ताहिक',monthly:'मासिक',yearly:'वार्षिक',setAlarm:'अलार्म सेट करें',alarmT:'अलार्म',nextAlarm:'अगला अलार्म',noAlarms:'अभी कोई अलार्म नहीं।',alarmLabel:'नाम (वैकल्पिक)',solve:'अलार्म बंद करने के लिए हल करें',check:'जांचें',wrong:'गलत उत्तर, फिर कोशिश करें',puzzles:'हल करने वाली पहेलियाँ',typeThis:'यह कोड ठीक वैसा ही लिखें',tune:'अलार्म टोन',tPhone:'फ़ोन का डिफ़ॉल्ट',tClassic:'क्लासिक बीप',tGentle:'कोमल घंटियाँ',tSunrise:'सूर्योदय',tPulse:'एनर्जाइज़र',play:'सुनें',rampNote:'धीमे से शुरू होकर तेज़ होता है',files:'फ़ाइलें',addFile:'दस्तावेज़ जोड़ें',fileTitle:'शीर्षक (जैसे मेरा पासपोर्ट)',docType:'दस्तावेज़ का प्रकार',chooseFile:'फ़ाइल चुनें',takePhoto:'फ़ोटो लें',noFiles:'अभी कोई दस्तावेज़ सहेजा नहीं है।',tooBig:'फ़ाइल बहुत बड़ी है (अधिकतम 20 MB)',noApp:'यह फ़ाइल खोलने के लिए कोई ऐप नहीं मिला',needFile:'फ़ाइल चुनें और शीर्षक लिखें',dPassport:'पासपोर्ट',dLicence:'ड्राइविंग लाइसेंस',dId:'पहचान पत्र',dCert:'प्रमाणपत्र',dIns:'बीमा',dOther:'अन्य',dCard:'क्रेडिट/डेबिट कार्ड',bankName:'बैंक का नाम',delTitle:'क्या यह दस्तावेज़ हटाना है?',delText:'यह वापस नहीं हो सकता।',delBtn:'हटाएं',share:'शेयर करें',locked:'फ़ाइलें लॉक हैं',lockedSub:'खोलने के लिए फ़ोन का स्क्रीन लॉक इस्तेमाल करें',unlock:'अनलॉक करें',unlockSub:'पुष्टि करें कि यह आप हैं',noLockSet:'सुझाव: इन दस्तावेज़ों की सुरक्षा के लिए फ़ोन में स्क्रीन लॉक लगाएं',setupTitle:'अलार्म को ऐप अपने आप खोलने दें',allowOverlay:'दूसरे ऐप्स के ऊपर दिखाने की अनुमति दें',allowFull:'फ़ुल-स्क्रीन अलर्ट की अनुमति दें',appSettings:'ऐप सेटिंग्स',setupNote:'Xiaomi फ़ोन पर “बैकग्राउंड में पॉप-अप विंडो दिखाएं” भी चालू करें।'},
+ur:{today:'آج',notes:'نوٹس',diary:'ڈائری',tasks:'کام',rem:'یاد دہانیاں',gm:'صبح بخیر',ga:'السلام علیکم',ge:'شام بخیر',nTasks:'کھلے کام',nRem:'یاد دہانیاں',nNotes:'نوٹس',tasksDue:'آج کے کام',nothingDue:'آج کچھ باقی نہیں۔ 🎉',comingUp:'آنے والی',noUp:'کوئی آنے والی یاد دہانی نہیں۔',wrote:'آج کی تحریر لکھ لی گئی ہے۔',notYet:'آج ابھی نہیں لکھا۔',open:'کھولیں',write:'لکھیں',addRem:'یاد دہانی شامل کریں',remindMe:'مجھے یاد دلائیں…',tomorrow:'کل 9:00',save:'محفوظ کریں',title:'عنوان',writeSth:'کچھ لکھیں…',addNote:'نوٹ شامل کریں',update:'اپ ڈیٹ',cancel:'منسوخ',untitled:'بلا عنوان',howDay:'آپ کا دن کیسا رہا؟',saveEntry:'تحریر محفوظ کریں',past:'پچھلی تحریریں',newTask:'نیا کام…',add:'شامل کریں',clearDone:'مکمل شدہ ہٹائیں',due:'مقررہ',overdue:'تاخیر',empty:'یہاں ابھی کچھ نہیں۔',done:'ہو گیا',snooze:'+10 منٹ',settings:'ترتیبات',language:'زبان',theme:'تھیم',auto:'خودکار',light:'روشن',dark:'گہرا',accent:'رنگ',alarm:'الارم کی طرح بجائیں',on:'آن',off:'آف',test:'الارم ٹیسٹ (5 سیکنڈ)',reminderT:'یاد دہانی',yourName:'آپ کا نام',editName:'نام تبدیل کریں',c_birthday:'سالگرہ',c_anniv:'یادگار دن',c_bill:'بل',c_appt:'ملاقات',c_call:'کال',c_trip:'سفر',c_exam:'امتحان',c_other:'دیگر',before:'پہلے یاد دلائیں',onTime:'وقت پر',repeat:'دہرائیں',once:'ایک بار',weekly:'ہفتہ وار',monthly:'ماہانہ',yearly:'سالانہ',setAlarm:'الارم لگائیں',alarmT:'الارم',nextAlarm:'اگلا الارم',noAlarms:'ابھی کوئی الارم نہیں۔',alarmLabel:'نام (اختیاری)',solve:'الارم بند کرنے کے لیے حل کریں',check:'چیک کریں',wrong:'غلط جواب، دوبارہ کوشش کریں',puzzles:'حل کرنے کی پہیلیاں',typeThis:'یہ کوڈ بالکل ویسا ہی لکھیں',tune:'الارم کی دھن',tPhone:'فون کی ڈیفالٹ',tClassic:'کلاسک بیپ',tGentle:'ہلکی گھنٹیاں',tSunrise:'طلوعِ آفتاب',tPulse:'انرجائزر',play:'سنیں',rampNote:'آہستہ شروع ہو کر تیز ہوتی ہے',files:'فائلیں',addFile:'دستاویز شامل کریں',fileTitle:'عنوان (مثلاً میرا پاسپورٹ)',docType:'دستاویز کی قسم',chooseFile:'فائل منتخب کریں',takePhoto:'تصویر کھینچیں',noFiles:'ابھی کوئی دستاویز محفوظ نہیں۔',tooBig:'فائل بہت بڑی ہے (زیادہ سے زیادہ 20 MB)',noApp:'یہ فائل کھولنے کے لیے کوئی ایپ نہیں ملی',needFile:'فائل منتخب کریں اور عنوان لکھیں',dPassport:'پاسپورٹ',dLicence:'ڈرائیونگ لائسنس',dId:'شناختی کارڈ',dCert:'سرٹیفکیٹ',dIns:'انشورنس',dOther:'دیگر',dCard:'کریڈٹ/ڈیبٹ کارڈ',bankName:'بینک کا نام',delTitle:'کیا یہ دستاویز حذف کریں؟',delText:'یہ واپس نہیں ہو سکتا۔',delBtn:'حذف کریں',share:'شیئر کریں',locked:'فائلیں مقفل ہیں',lockedSub:'کھولنے کے لیے فون کا اسکرین لاک استعمال کریں',unlock:'کھولیں',unlockSub:'تصدیق کریں کہ یہ آپ ہیں',noLockSet:'مشورہ: ان دستاویزات کی حفاظت کے لیے فون پر اسکرین لاک لگائیں',setupTitle:'الارم کو ایپ خود کھولنے دیں',allowOverlay:'دوسری ایپس کے اوپر دکھانے کی اجازت دیں',allowFull:'فل اسکرین الرٹ کی اجازت دیں',appSettings:'ایپ سیٹنگز',setupNote:'Xiaomi فونز پر “بیک گراؤنڈ میں پاپ اپ ونڈوز دکھائیں” بھی آن کریں۔'},
+ar:{today:'اليوم',notes:'ملاحظات',diary:'اليوميات',tasks:'المهام',rem:'التذكيرات',gm:'صباح الخير',ga:'مرحباً',ge:'مساء الخير',nTasks:'مهام مفتوحة',nRem:'تذكيرات',nNotes:'ملاحظات',tasksDue:'مهام اليوم',nothingDue:'لا شيء مستحق اليوم. 🎉',comingUp:'القادم',noUp:'لا توجد تذكيرات قادمة.',wrote:'كتبت مدخل اليوم.',notYet:'لم تكتب اليوم بعد.',open:'فتح',write:'اكتب',addRem:'إضافة تذكير',remindMe:'ذكّرني بـ…',tomorrow:'غداً 9:00',save:'حفظ',title:'العنوان',writeSth:'اكتب شيئاً…',addNote:'إضافة ملاحظة',update:'تحديث',cancel:'إلغاء',untitled:'بدون عنوان',howDay:'كيف كان يومك؟',saveEntry:'حفظ المدخل',past:'المدخلات السابقة',newTask:'مهمة جديدة…',add:'إضافة',clearDone:'مسح المكتملة',due:'الموعد',overdue:'متأخرة',empty:'لا شيء هنا بعد.',done:'تم',snooze:'+10 دقائق',settings:'الإعدادات',language:'اللغة',theme:'السمة',auto:'تلقائي',light:'فاتح',dark:'داكن',accent:'اللون',alarm:'رنين كالمنبّه',on:'تشغيل',off:'إيقاف',test:'اختبار المنبّه (5 ثوانٍ)',reminderT:'تذكير',yourName:'اسمك',editName:'تعديل الاسم',c_birthday:'عيد ميلاد',c_anniv:'ذكرى سنوية',c_bill:'فاتورة',c_appt:'موعد',c_call:'مكالمة',c_trip:'رحلة',c_exam:'امتحان',c_other:'أخرى',before:'ذكّرني قبل',onTime:'في الوقت',repeat:'تكرار',once:'مرة واحدة',weekly:'أسبوعياً',monthly:'شهرياً',yearly:'سنوياً',setAlarm:'ضبط منبّه',alarmT:'المنبّه',nextAlarm:'المنبّه التالي',noAlarms:'لا توجد منبّهات بعد.',alarmLabel:'التسمية (اختياري)',solve:'احلّ لإيقاف المنبّه',check:'تحقق',wrong:'إجابة خاطئة، حاول مرة أخرى',puzzles:'عدد الألغاز',typeThis:'اكتب هذا الرمز كما هو بالضبط',tune:'نغمة المنبّه',tPhone:'الافتراضية للهاتف',tClassic:'صفير كلاسيكي',tGentle:'أجراس هادئة',tSunrise:'شروق الشمس',tPulse:'منشّط',play:'استماع',rampNote:'تبدأ هادئة ثم يعلو صوتها',files:'الملفات',addFile:'إضافة مستند',fileTitle:'العنوان (مثل جواز سفري)',docType:'نوع المستند',chooseFile:'اختيار ملف',takePhoto:'التقاط صورة',noFiles:'لا توجد مستندات محفوظة بعد.',tooBig:'الملف كبير جداً (الحد الأقصى 20 ميغابايت)',noApp:'لم يتم العثور على تطبيق لفتح هذا الملف',needFile:'اختر ملفاً وأضف عنواناً',dPassport:'جواز السفر',dLicence:'رخصة القيادة',dId:'بطاقة الهوية',dCert:'شهادة',dIns:'تأمين',dOther:'أخرى',dCard:'بطاقة ائتمان/خصم',bankName:'اسم البنك',delTitle:'حذف هذا المستند؟',delText:'لا يمكن التراجع عن هذا.',delBtn:'حذف',share:'مشاركة',locked:'الملفات مقفلة',lockedSub:'استخدم قفل شاشة هاتفك لفتحها',unlock:'فتح القفل',unlockSub:'أكّد أنك أنت',noLockSet:'نصيحة: فعّل قفل الشاشة في هاتفك لحماية هذه المستندات',setupTitle:'اسمح للمنبّه بفتح التطبيق تلقائياً',allowOverlay:'السماح بالعرض فوق التطبيقات الأخرى',allowFull:'السماح بالتنبيهات بملء الشاشة',appSettings:'إعدادات التطبيق',setupNote:'في هواتف Xiaomi فعّل أيضاً «عرض النوافذ المنبثقة أثناء التشغيل في الخلفية».'},
+es:{today:'Hoy',notes:'Notas',diary:'Diario',tasks:'Tareas',rem:'Recordatorios',gm:'Buenos días',ga:'Buenas tardes',ge:'Buenas noches',nTasks:'tareas abiertas',nRem:'recordatorios',nNotes:'notas',tasksDue:'Tareas para hoy',nothingDue:'Nada pendiente hoy. 🎉',comingUp:'Próximamente',noUp:'No hay recordatorios próximos.',wrote:'Ya escribiste la entrada de hoy.',notYet:'Aún no has escrito hoy.',open:'Abrir',write:'Escribir',addRem:'Añadir recordatorio',remindMe:'Recuérdame…',tomorrow:'Mañana 9:00',save:'Guardar',title:'Título',writeSth:'Escribe algo…',addNote:'Añadir nota',update:'Actualizar',cancel:'Cancelar',untitled:'Sin título',howDay:'¿Cómo fue tu día?',saveEntry:'Guardar entrada',past:'Entradas anteriores',newTask:'Nueva tarea…',add:'Añadir',clearDone:'Borrar completadas',due:'Vence',overdue:'Atrasada',empty:'Aún no hay nada.',done:'Hecho',snooze:'+10 min',popup:'Activar avisos emergentes',ringNote:'Los recordatorios suenan mientras esta página esté abierta. Mantenla abierta en una pestaña.',settings:'Ajustes',language:'Idioma',theme:'Tema',auto:'Auto',light:'Claro',dark:'Oscuro',accent:'Color',alarm:'Sonar como alarma',on:'Sí',off:'No',test:'Probar alarma (5 s)',reminderT:'Recordatorio',yourName:'Tu nombre',editName:'Editar nombre',c_birthday:'Cumpleaños',c_anniv:'Aniversario',c_bill:'Factura',c_appt:'Cita',c_call:'Llamada',c_trip:'Viaje',c_exam:'Examen',c_other:'Otro',before:'Avisarme antes',onTime:'A la hora',repeat:'Repetir',once:'Una vez',weekly:'Semanal',monthly:'Mensual',yearly:'Anual',setAlarm:'Poner alarma',alarmT:'Alarma',nextAlarm:'Próxima alarma',noAlarms:'Aún no hay alarmas.',alarmLabel:'Etiqueta (opcional)',solve:'Resuelve para detener la alarma',check:'Comprobar',wrong:'Respuesta incorrecta, inténtalo de nuevo',puzzles:'Acertijos a resolver',typeThis:'Escribe este código exactamente',tune:'Tono de alarma',tPhone:'Predeterminado del teléfono',tClassic:'Pitido clásico',tGentle:'Campanillas suaves',tSunrise:'Amanecer',tPulse:'Energizante',play:'Escuchar',rampNote:'Empieza suave y va subiendo',files:'Archivos',addFile:'Añadir documento',fileTitle:'Título (p. ej. Mi pasaporte)',docType:'Tipo de documento',chooseFile:'Elegir archivo',takePhoto:'Hacer foto',noFiles:'Aún no hay documentos guardados.',tooBig:'El archivo es demasiado grande (máx. 20 MB)',noApp:'No hay ninguna app para abrir este archivo',needFile:'Elige un archivo y añade un título',dPassport:'Pasaporte',dLicence:'Carné de conducir',dId:'Documento de identidad',dCert:'Certificado',dIns:'Seguro',dOther:'Otro',dCard:'Tarjeta de crédito/débito',bankName:'Nombre del banco',delTitle:'¿Eliminar este documento?',delText:'Esto no se puede deshacer.',delBtn:'Eliminar',share:'Compartir',locked:'Los archivos están bloqueados',lockedSub:'Usa el bloqueo de pantalla del teléfono para abrirlos',unlock:'Desbloquear',unlockSub:'Confirma que eres tú',noLockSet:'Consejo: activa un bloqueo de pantalla en el teléfono para proteger estos documentos',setupTitle:'Permite que la alarma abra la app sola',allowOverlay:'Permitir mostrar sobre otras apps',allowFull:'Permitir alertas a pantalla completa',appSettings:'Ajustes de la app',setupNote:'En teléfonos Xiaomi activa también «Mostrar ventanas emergentes en segundo plano».'},
+pl:{today:'Dziś',notes:'Notatki',diary:'Dziennik',tasks:'Zadania',rem:'Przypomnienia',gm:'Dzień dobry',ga:'Dzień dobry',ge:'Dobry wieczór',nTasks:'otwarte zadania',nRem:'przypomnienia',nNotes:'notatki',tasksDue:'Zadania na dziś',nothingDue:'Na dziś nic nie zostało. 🎉',comingUp:'Nadchodzące',noUp:'Brak nadchodzących przypomnień.',wrote:'Dzisiejszy wpis jest już napisany.',notYet:'Dziś jeszcze nic nie napisano.',open:'Otwórz',write:'Pisz',addRem:'Dodaj przypomnienie',remindMe:'Przypomnij mi o…',tomorrow:'Jutro 9:00',save:'Zapisz',title:'Tytuł',writeSth:'Napisz coś…',addNote:'Dodaj notatkę',update:'Zaktualizuj',cancel:'Anuluj',untitled:'Bez tytułu',howDay:'Jak minął dzień?',saveEntry:'Zapisz wpis',past:'Poprzednie wpisy',newTask:'Nowe zadanie…',add:'Dodaj',clearDone:'Usuń ukończone',due:'Termin',overdue:'Po terminie',empty:'Na razie nic tu nie ma.',done:'Gotowe',snooze:'+10 min',popup:'Włącz powiadomienia',ringNote:'Przypomnienia dzwonią, gdy ta strona jest otwarta. Zostaw ją otwartą w karcie.',settings:'Ustawienia',language:'Język',theme:'Motyw',auto:'Auto',light:'Jasny',dark:'Ciemny',accent:'Kolor',alarm:'Dzwoń jak budzik',on:'Wł.',off:'Wył.',test:'Test alarmu (5 s)',reminderT:'Przypomnienie',yourName:'Twoje imię',editName:'Edytuj imię',c_birthday:'Urodziny',c_anniv:'Rocznica',c_bill:'Rachunek',c_appt:'Wizyta',c_call:'Telefon',c_trip:'Podróż',c_exam:'Egzamin',c_other:'Inne',before:'Przypomnij wcześniej',onTime:'O czasie',repeat:'Powtarzaj',once:'Raz',weekly:'Co tydzień',monthly:'Co miesiąc',yearly:'Co rok',setAlarm:'Ustaw budzik',alarmT:'Budzik',nextAlarm:'Następny budzik',noAlarms:'Brak budzików.',alarmLabel:'Etykieta (opcjonalnie)',solve:'Rozwiąż, aby wyłączyć budzik',check:'Sprawdź',wrong:'Zła odpowiedź, spróbuj ponownie',puzzles:'Zagadki do rozwiązania',typeThis:'Wpisz dokładnie ten kod',tune:'Dźwięk budzika',tPhone:'Domyślny w telefonie',tClassic:'Klasyczny sygnał',tGentle:'Łagodne dzwonki',tSunrise:'Wschód słońca',tPulse:'Energetyzer',play:'Odsłuchaj',rampNote:'Zaczyna cicho i robi się głośniej',files:'Pliki',addFile:'Dodaj dokument',fileTitle:'Tytuł (np. Mój paszport)',docType:'Rodzaj dokumentu',chooseFile:'Wybierz plik',takePhoto:'Zrób zdjęcie',noFiles:'Brak zapisanych dokumentów.',tooBig:'Plik jest za duży (maks. 20 MB)',noApp:'Nie znaleziono aplikacji do otwarcia tego pliku',needFile:'Wybierz plik i dodaj tytuł',dPassport:'Paszport',dLicence:'Prawo jazdy',dId:'Dowód osobisty',dCert:'Certyfikat',dIns:'Ubezpieczenie',dOther:'Inne',dCard:'Karta kredytowa/debetowa',bankName:'Nazwa banku',delTitle:'Usunąć ten dokument?',delText:'Tej operacji nie można cofnąć.',delBtn:'Usuń',share:'Udostępnij',locked:'Pliki są zablokowane',lockedSub:'Użyj blokady ekranu telefonu, aby je otworzyć',unlock:'Odblokuj',unlockSub:'Potwierdź, że to Ty',noLockSet:'Wskazówka: ustaw blokadę ekranu w telefonie, aby chronić te dokumenty',setupTitle:'Pozwól budzikowi otworzyć aplikację samodzielnie',allowOverlay:'Zezwól na wyświetlanie nad innymi aplikacjami',allowFull:'Zezwól na alerty na pełnym ekranie',appSettings:'Ustawienia aplikacji',setupNote:'Na telefonach Xiaomi włącz też „Wyświetlaj wyskakujące okna w tle”.'},
+ml:{today:'ഇന്ന്',notes:'കുറിപ്പുകൾ',diary:'ഡയറി',tasks:'ടാസ്കുകൾ',rem:'ഓർമ്മപ്പെടുത്തലുകൾ',gm:'സുപ്രഭാതം',ga:'ശുഭ ഉച്ച',ge:'ശുഭ സായാഹ്നം',nTasks:'തുറന്ന ടാസ്കുകൾ',nRem:'ഓർമ്മപ്പെടുത്തലുകൾ',nNotes:'കുറിപ്പുകൾ',tasksDue:'ഇന്നത്തെ ടാസ്കുകൾ',nothingDue:'ഇന്ന് ഒന്നും ബാക്കിയില്ല. 🎉',comingUp:'വരാനിരിക്കുന്നത്',noUp:'വരാനിരിക്കുന്ന ഓർമ്മപ്പെടുത്തലുകളില്ല.',wrote:'ഇന്നത്തെ എൻട്രി എഴുതി.',notYet:'ഇന്ന് ഇതുവരെ എഴുതിയിട്ടില്ല.',open:'തുറക്കുക',write:'എഴുതുക',addRem:'ഓർമ്മപ്പെടുത്തൽ ചേർക്കുക',remindMe:'എന്നെ ഓർമ്മിപ്പിക്കുക…',tomorrow:'നാളെ 9:00',save:'സേവ് ചെയ്യുക',title:'തലക്കെട്ട്',writeSth:'എന്തെങ്കിലും എഴുതുക…',addNote:'കുറിപ്പ് ചേർക്കുക',update:'അപ്ഡേറ്റ്',cancel:'റദ്ദാക്കുക',untitled:'തലക്കെട്ടില്ല',howDay:'ഇന്നത്തെ ദിവസം എങ്ങനെയായിരുന്നു?',saveEntry:'എൻട്രി സേവ് ചെയ്യുക',past:'മുൻ എൻട്രികൾ',newTask:'പുതിയ ടാസ്ക്…',add:'ചേർക്കുക',clearDone:'പൂർത്തിയായവ നീക്കുക',due:'അവസാന തീയതി',overdue:'വൈകി',empty:'ഇവിടെ ഇതുവരെ ഒന്നുമില്ല.',done:'കഴിഞ്ഞു',snooze:'+10 മിനിറ്റ്',settings:'ക്രമീകരണങ്ങൾ',language:'ഭാഷ',theme:'തീം',auto:'ഓട്ടോ',light:'ലൈറ്റ്',dark:'ഡാർക്ക്',accent:'നിറം',alarm:'അലാറം പോലെ മുഴങ്ങുക',on:'ഓൺ',off:'ഓഫ്',test:'അലാറം പരിശോധന (5 സെക്കൻഡ്)',reminderT:'ഓർമ്മപ്പെടുത്തൽ',yourName:'നിങ്ങളുടെ പേര്',editName:'പേര് എഡിറ്റ് ചെയ്യുക',c_birthday:'ജന്മദിനം',c_anniv:'വാർഷികം',c_bill:'ബിൽ',c_appt:'അപ്പോയിന്റ്മെന്റ്',c_call:'കോൾ',c_trip:'യാത്ര',c_exam:'പരീക്ഷ',c_other:'മറ്റുള്ളവ',before:'മുമ്പ് ഓർമ്മിപ്പിക്കുക',onTime:'കൃത്യസമയത്ത്',repeat:'ആവർത്തനം',once:'ഒരിക്കൽ',weekly:'ആഴ്ചതോറും',monthly:'മാസംതോറും',yearly:'വർഷംതോറും',setAlarm:'അലാറം സെറ്റ് ചെയ്യുക',alarmT:'അലാറം',nextAlarm:'അടുത്ത അലാറം',noAlarms:'അലാറങ്ങളൊന്നുമില്ല.',alarmLabel:'ലേബൽ (ഓപ്ഷണൽ)',solve:'അലാറം നിർത്താൻ ഉത്തരം കണ്ടെത്തുക',check:'പരിശോധിക്കുക',wrong:'തെറ്റായ ഉത്തരം, വീണ്ടും ശ്രമിക്കുക',puzzles:'പരിഹരിക്കേണ്ട പസിലുകൾ',typeThis:'ഈ കോഡ് അതുപോലെ ടൈപ്പ് ചെയ്യുക',tune:'അലാറം ട്യൂൺ',tPhone:'ഫോണിന്റെ ഡിഫോൾട്ട്',tClassic:'ക്ലാസിക് ബീപ്',tGentle:'മൃദുവായ മണിനാദം',tSunrise:'സൂര്യോദയം',tPulse:'എനർജൈസർ',play:'കേൾക്കുക',rampNote:'പതുക്കെ തുടങ്ങി ശബ്ദം കൂടും',files:'ഫയലുകൾ',addFile:'രേഖ ചേർക്കുക',fileTitle:'തലക്കെട്ട് (ഉദാ. എന്റെ പാസ്പോർട്ട്)',docType:'രേഖയുടെ തരം',chooseFile:'ഫയൽ തിരഞ്ഞെടുക്കുക',takePhoto:'ഫോട്ടോ എടുക്കുക',noFiles:'രേഖകളൊന്നും സേവ് ചെയ്തിട്ടില്ല.',tooBig:'ഫയൽ വളരെ വലുതാണ് (പരമാവധി 20 MB)',noApp:'ഈ ഫയൽ തുറക്കാൻ ആപ്പ് കണ്ടെത്തിയില്ല',needFile:'ഫയൽ തിരഞ്ഞെടുത്ത് തലക്കെട്ട് ചേർക്കുക',dPassport:'പാസ്പോർട്ട്',dLicence:'ഡ്രൈവിംഗ് ലൈസൻസ്',dId:'തിരിച്ചറിയൽ കാർഡ്',dCert:'സർട്ടിഫിക്കറ്റ്',dIns:'ഇൻഷുറൻസ്',dOther:'മറ്റുള്ളവ',dCard:'ക്രെഡിറ്റ്/ഡെബിറ്റ് കാർഡ്',bankName:'ബാങ്കിന്റെ പേര്',delTitle:'ഈ രേഖ ഇല്ലാതാക്കണോ?',delText:'ഇത് തിരികെ എടുക്കാനാവില്ല.',delBtn:'ഇല്ലാതാക്കുക',share:'പങ്കിടുക',locked:'ഫയലുകൾ ലോക്ക് ചെയ്തിരിക്കുന്നു',lockedSub:'തുറക്കാൻ ഫോണിന്റെ സ്ക്രീൻ ലോക്ക് ഉപയോഗിക്കുക',unlock:'അൺലോക്ക്',unlockSub:'നിങ്ങളാണെന്ന് സ്ഥിരീകരിക്കുക',noLockSet:'നിർദ്ദേശം: ഈ രേഖകൾ സംരക്ഷിക്കാൻ ഫോണിൽ സ്ക്രീൻ ലോക്ക് സജ്ജമാക്കുക',setupTitle:'അലാറം ആപ്പ് സ്വയം തുറക്കാൻ അനുവദിക്കുക',allowOverlay:'മറ്റ് ആപ്പുകൾക്ക് മുകളിൽ കാണിക്കാൻ അനുവദിക്കുക',allowFull:'ഫുൾ-സ്ക്രീൻ അലർട്ടുകൾ അനുവദിക്കുക',appSettings:'ആപ്പ് ക്രമീകരണങ്ങൾ',setupNote:'Xiaomi ഫോണുകളിൽ “പശ്ചാത്തലത്തിൽ പോപ്പ്-അപ്പ് വിൻഡോകൾ കാണിക്കുക” എന്നതും ഓൺ ചെയ്യുക.'}};
+const LOCS={en:'en',hi:'hi-IN',ur:'ur-PK',ar:'ar',es:'es',pl:'pl',ml:'ml-IN'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='remember-app-v1';
+let S={notes:[],diary:[],tasks:[],rem:[],alarms:[],files:[],set:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S.set=Object.assign({lang:'en',theme:'auto',accent:'',alarm:true,name:'',puz:'2',lastPuz:''},S.set||{});
+S.alarms=S.alarms||[];S.files=S.files||[];
+S.rem.forEach(r=>{r.lead=r.lead||[0];r.cat=r.cat||'other';r.repeat=r.repeat||'none';r.p=r.p||(r.pinged?[0]:[])});
+const t=k=>(T[S.set.lang]||T.en)[k]??T.en[k]??k;
+const LOC=()=>LOCS[S.set.lang]||'en';
+const LN=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications)||null;
+const APP=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)||null;
+const AL=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Alarm)||null;
+const SA=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SafeArea)||null;
+const chan=()=>S.set.alarm?'rem_alarm':'rem_soft';
+function nid(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2147483000+1}
+async function syncNative(){
+  if(!LN)return;
+  try{
+    const p=await LN.getPending();
+    if(p.notifications.length)await LN.cancel({notifications:p.notifications});
+    const items=[];
+    S.rem.filter(r=>!r.done).forEach(r=>r.lead.forEach(l=>{const f=new Date(new Date(r.at).getTime()-l*6e4);if(f>new Date())items.push({r,l,f})}));
+    items.sort((a,b)=>a.f-b.f);
+    if(!items.length)return;
+    await LN.schedule({notifications:items.slice(0,60).map(({r,l,f})=>({id:nid(r.id+':'+l),title:(CATS[r.cat]||CATS.other)[0]+' '+r.title,body:l?leadRel(l)+' · '+fmtDT(r.at):t('reminderT'),channelId:chan(),schedule:{at:f,allowWhileIdle:true}}))});
+  }catch(e){}
+}
+async function testAlarm(){
+  if(!LN)return;
+  try{await LN.schedule({notifications:[{id:999999,title:t('reminderT'),body:'⏰',channelId:chan(),schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]})}catch(e){}
+}
+async function setupNative(){
+  if(!LN)return;
+  try{
+    await LN.requestPermissions();
+    await LN.createChannel({id:'rem_alarm',name:'Alarm reminders',description:'Rings like an alarm',importance:5,sound:'alarm.wav',vibration:true,visibility:1});
+    await LN.createChannel({id:'rem_soft',name:'Quiet reminders',description:'Normal notification sound',importance:4,vibration:true,visibility:1});
+  }catch(e){}
+  syncNative();
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncNative();syncAlarms()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dtLocal=d=>`${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const todayStr=()=>ymd(new Date());
+const clampDay=v=>(v&&v<=todayStr())?v:todayStr();
+const fmtDT=s=>new Date(s).toLocaleString(LOC(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtD=s=>new Date(s+'T12:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const defaultRemTime=()=>{const d=new Date(Date.now()+3600e3);d.setMinutes(0,0,0);return dtLocal(d)};
+function applySet(){
+  const r=document.documentElement,s=S.set;
+  if(s.theme==='auto')r.removeAttribute('data-theme');else r.dataset.theme=s.theme;
+  if(s.accent){r.style.setProperty('--accent',s.accent);r.style.setProperty('--accent-ink','#fff')}
+  else{r.style.removeProperty('--accent');r.style.removeProperty('--accent-ink')}
+  r.lang=s.lang;r.dir=(s.lang==='ur'||s.lang==='ar')?'rtl':'ltr';
+  syncBars();
+}
+function syncBars(){
+  if(!SA)return;
+  try{
+    const dark=S.set.theme==='dark'||(S.set.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+    const c=dark?'light':'dark';
+    SA.enable({config:{customColorsForSystemBars:true,statusBarColor:'#00000000',statusBarContent:c,navigationBarColor:'#00000000',navigationBarContent:c}});
+  }catch(e){}
+}
+const TABS=[['today','sun'],['rem','bell'],['files','folder'],['notes','note'],['diary','book']];
+let tab='today',edit={notes:null},mood=0,diaryDate=todayStr(),focusId=null,showSet=false,quick=false,editName=false;
+const CATS={birthday:['🎂',{r:'yearly',l:[0,1440]}],anniv:['💍',{r:'yearly',l:[0,1440,10080]}],bill:['💳',{r:'monthly',l:[0,1440]}],appt:['🗓️',{r:'none',l:[0,60]}],call:['📞',{r:'none',l:[0]}],trip:['✈️',{r:'none',l:[0,1440]}],exam:['📚',{r:'none',l:[0,1440]}],other:['🔔',{r:'none',l:[0]}]};
+const newDraft=()=>({cat:'other',title:'',at:defaultRemTime(),leads:[0],repeat:'none'});
+let draft=newDraft(),calOpen=false,calMonth={y:0,m:0},aform=false,draftAl={time:'07:00',label:'',days:[],tone:'phone'},ring=null,alarmReady=!AL,syncedAt=0,beepT=null,ac=null;
+function setCat(k){const c=CATS[k][1];draft.cat=k;draft.repeat=c.r;draft.leads=[...c.l];if(k==='birthday'||k==='anniv')draft.at=draft.at.slice(0,11)+'09:00'}
+function mkRem(title,at,cat='other',repeat='none',lead=[0]){return{id:uid(),title,at,cat,repeat,lead:[...lead],p:[],done:false}}
+function leadUnit(m){return m%10080===0?['week',m/10080]:m%1440===0?['day',m/1440]:m%60===0?['hour',m/60]:['minute',m]}
+function leadTxt(m){if(!m)return t('onTime');const [u,n]=leadUnit(m);try{return new Intl.NumberFormat(LOC(),{style:'unit',unit:u,unitDisplay:'long'}).format(n)}catch(e){return n+' '+u}}
+function leadRel(m){const [u,n]=leadUnit(m);try{return new Intl.RelativeTimeFormat(LOC(),{numeric:'always'}).format(n,u)}catch(e){return n+' '+u}}
+function unitName(u){try{return new Intl.NumberFormat(LOC(),{style:'unit',unit:u,unitDisplay:'long'}).formatToParts(2).find(p=>p.type==='unit').value}catch(e){return u}}
+function rel(at){try{const ms=new Date(at)-Date.now(),a=Math.abs(ms),f=new Intl.RelativeTimeFormat(LOC(),{numeric:'auto'});
+  if(a<36e5)return f.format(Math.round(ms/6e4),'minute');if(a<864e5*2)return f.format(Math.round(ms/36e5),'hour');return f.format(Math.round(ms/864e5),'day')}catch(e){return ''}}
+function bump(r){const d=new Date(r.at),n=new Date();let g=0;
+  do{if(r.repeat==='weekly')d.setDate(d.getDate()+7);else if(r.repeat==='monthly')d.setMonth(d.getMonth()+1);else d.setFullYear(d.getFullYear()+1);g++}while(d<=n&&g<800);
+  r.at=d.toISOString();r.p=[];r.done=false}
+
+function overdue(){const n=Date.now();return S.rem.filter(r=>!r.done&&new Date(r.at).getTime()<=n).sort((a,b)=>a.at<b.at?-1:1)}
+function alertsHTML(){
+  return overdue().map(r=>`<div class="alert"><div class="t">${(CATS[r.cat]||CATS.other)[0]} ${esc(r.title)}</div><div class="m">${fmtDT(r.at)}</div>
+  <div class="row" style="margin-top:8px"><button class="p" data-a="rdone" data-id="${r.id}">${ic('check')} ${t('done')}</button><button data-a="snooze" data-id="${r.id}">${ic('clock')} ${t('snooze')}</button></div></div>`).join('');
+}
+function profHTML(s){
+  const nm=s.name||'';
+  return `<div class="prof"><div class="av">${nm?esc(Array.from(nm.trim())[0].toUpperCase()):'👤'}</div><div class="pn"><div class="t">${nm?esc(nm):t('yourName')}</div>${editName?`<div class="form" style="margin-top:6px"><input id="un" value="${esc(nm)}" maxlength="30" placeholder="${t('yourName')}"><div class="row"><button class="p" data-a="usave">${t('save')}</button><button data-a="ucancel">${t('cancel')}</button></div></div>`:`<button class="lnk" data-a="unedit">${ic('edit')} ${t('editName')}</button>`}</div></div>`;
+}
+function vSet(){
+  const s=S.set,cols=['#2d5b9a','#1f7a5a','#6b3fa0','#8a2b3d','#a8742a','#475569'];
+  const seg=(key,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-a="set" data-k="${key}" data-id="${v}">${l}</button>`).join('')}</div>`;
+  return `<div class="dh"><button class="menu" data-a="sett" aria-label="Close">${ic('close')}</button><span class="brand">Remember</span></div>
+  ${profHTML(s)}
+  <div class="form">
+  <div class="lbl">${t('language')}</div>
+  <select data-s="lang">${[['en','English'],['es','Español'],['pl','Polski'],['ml','മലയാളം'],['hi','हिन्दी'],['ur','اردو'],['ar','العربية']].map(([v,l])=>`<option value="${v}"${s.lang===v?' selected':''}>${l}</option>`).join('')}</select>
+  <div class="lbl">${t('theme')}</div>${seg('theme',s.theme,[['auto',t('auto')],['light',t('light')],['dark',t('dark')]])}
+  <div class="lbl">${t('accent')}</div>
+  <div class="sws">${cols.map(c=>`<button class="sw ${(s.accent||'#2d5b9a')===c?'on':''}" style="background:${c}" data-a="acc" data-id="${c}" aria-label="${c}"></button>`).join('')}</div>
+  <div class="lbl">${t('alarm')}</div>${seg('alarm',s.alarm?'1':'0',[['1',t('on')],['0',t('off')]])}
+  <div class="lbl">${t('puzzles')}</div>${seg('puz',String(s.puz||'2'),[['1','1'],['2','2'],['3','3']])}
+  </div>`;
+}
+
+function stopPrev(){if(AL){try{AL.stopPreview().catch(()=>{})}catch(e){}}}
+function syncAlarms(){
+  if(!AL||!alarmReady)return;
+  syncedAt=Date.now();
+  try{AL.sync({alarms:S.alarms.map(a=>({id:a.id,h:a.h,m:a.m,days:a.days,label:a.label||'',on:!!a.on,tone:a.tone||'classic'})),tAlarm:t('alarmT'),tSolve:t('solve')}).catch(()=>{})}catch(e){}
+}
+function applyAlarmState(st){
+  if(!st)return;
+  if(st.disabled&&Date.now()-syncedAt>3000){
+    const ids=String(st.disabled).split(',').filter(Boolean);let ch=false;
+    S.alarms.forEach(a=>{if(ids.includes(a.id)&&a.on){a.on=false;ch=true}});
+    if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+  }
+  if(st.ringing&&!ring)startRing(st.label||'');
+  else if(!st.ringing&&ring&&AL)closeRing();
+}
+function pollAlarm(){if(!AL)return;try{AL.getState().then(applyAlarmState).catch(()=>{})}catch(e){}}
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function newPuzzle(){
+  const kinds=['mul','chain','seq','alg','code'];
+  const pool=kinds.filter(k=>k!==S.set.lastPuz);
+  const k=pool[rnd(0,pool.length-1)];S.set.lastPuz=k;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(k==='mul'){const a=rnd(12,29),b=rnd(3,9);return{k,q:`${a} × ${b} = ?`,a:String(a*b)}}
+  if(k==='chain'){const a=rnd(40,99),b=rnd(11,39),c=rnd(5,25);return{k,q:`${a} + ${b} − ${c} = ?`,a:String(a+b-c)}}
+  if(k==='seq'){
+    const seq=[];
+    if(Math.random()<.5){const s0=rnd(3,20),d=rnd(3,9);for(let i=0;i<5;i++)seq.push(s0+d*i)}
+    else{const s0=rnd(2,5),d=rnd(2,3);for(let i=0;i<5;i++)seq.push(s0*Math.pow(d,i))}
+    const miss=rnd(1,3),ans=seq[miss];seq[miss]='?';return{k,q:seq.join(', '),a:String(ans)}
+  }
+  if(k==='alg'){const a=rnd(3,9),x=rnd(6,19);return{k,q:`${a} × ? = ${a*x}`,a:String(x)}}
+  const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=ch[rnd(0,ch.length-1)];
+  return{k:'code',q:c,a:c};
+}
+function webBeep(on){
+  clearInterval(beepT);beepT=null;
+  if(!on)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const play=()=>{for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1046;g.gain.value=.3;o.connect(g);g.connect(ac.destination);const t0=ac.currentTime+i*.23;o.start(t0);o.stop(t0+.14)}};
+    play();beepT=setInterval(play,1500);
+  }catch(e){}
+}
+function startRing(label){
+  ring={label,n:1,total:Math.max(1,Math.min(3,+S.set.puz||2)),pz:newPuzzle(),wrong:false,at:new Date()};
+  renderRing();
+  if(!AL)webBeep(true);
+}
+function closeRing(){
+  ring=null;const el=$('#ring');el.classList.remove('on');el.innerHTML='';
+  if(!AL)webBeep(false);
+}
+function renderRing(){
+  const el=$('#ring');if(!ring){el.classList.remove('on');el.innerHTML='';return}
+  const p=ring.pz,code=p.k==='code';
+  el.innerHTML=`<div class="rb"><div class="rtime">${ring.at.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}</div><div class="rlab">⏰ ${esc(ring.label||t('alarmT'))}</div>
+  <div class="m">${t('solve')} · ${ring.n}/${ring.total}</div>
+  ${code?`<div class="m">${t('typeThis')}</div>`:''}
+  <div class="rq ${code?'code':''}">${esc(p.q)}</div>
+  <input id="rans" ${code?'autocapitalize="characters" autocomplete="off" spellcheck="false"':'inputmode="numeric" pattern="[0-9]*" autocomplete="off"'} placeholder="…">
+  <div class="rw">${ring.wrong?t('wrong'):''}</div>
+  <button class="p big" data-a="rcheck">${t('check')}</button></div>`;
+  el.classList.add('on');
+  setTimeout(()=>{const i=$('#rans');if(i)i.focus()},60);
+}
+function checkRing(){
+  if(!ring)return;
+  const v=($('#rans')?$('#rans').value:'').trim().toUpperCase();
+  if(!v)return;
+  if(v===ring.pz.a.toUpperCase()){
+    if(ring.n>=ring.total){
+      const done=()=>{closeRing();save()};
+      if(AL){try{AL.stop().then(done).catch(()=>{})}catch(e){}}else done();
+    }else{ring.n++;ring.pz=newPuzzle();ring.wrong=false;renderRing()}
+  }else{ring.wrong=true;ring.pz=newPuzzle();renderRing()}
+}
+function nextFire(a){
+  if(!a.on)return null;const now=Date.now();
+  for(let add=0;add<=7;add++){const d=new Date();d.setDate(d.getDate()+add);d.setHours(a.h,a.m,0,0);
+    if(d.getTime()>now&&(!a.days.length||a.days.includes(d.getDay())))return d}
+  return null;
+}
+const tfmt=(h,m)=>new Date(2000,0,1,h,m).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+const TONES=['phone','classic','gentle','sunrise','pulse'];
+const TNAME={phone:'tPhone',classic:'tClassic',gentle:'tGentle',sunrise:'tSunrise',pulse:'tPulse'};
+const toneName=k=>t(TNAME[k]||'tClassic');
+function alarmForm(){
+  const wf=new Intl.DateTimeFormat(LOC(),{weekday:'short'});
+  return `<div class="card form"><input type="time" id="at" value="${draftAl.time}"><input id="al" placeholder="${t('alarmLabel')}" value="${esc(draftAl.label)}" maxlength="40">
+  <div class="chips">${[0,1,2,3,4,5,6].map(d=>`<button class="chip ${draftAl.days.includes(d)?'on':''}" data-a="aday" data-id="${d}">${wf.format(new Date(2024,0,7+d))}</button>`).join('')}</div>
+  ${draftAl.days.length?'':`<div class="m">${t('once')}</div>`}
+  <div class="lbl">${t('tune')}</div>
+  <div class="chips">${TONES.map(k=>`<button class="chip ${(draftAl.tone||'phone')===k?'on':''}" data-a="atone" data-id="${k}">${toneName(k)}</button>`).join('')}</div>
+  ${(draftAl.tone==='gentle'||draftAl.tone==='sunrise')?`<div class="m">${t('rampNote')}</div>`:''}
+  ${AL?`<button data-a="apreview">${ic('bell')} ${t('play')}</button>`:''}
+  <button class="p" data-a="asave">${ic('check')} ${t('save')}</button></div>`;
+}
+function setupCard(){
+  if(!AL||!setup||!S.alarms.length||(setup.overlay&&setup.fullScreen))return '';
+  return `<div class="alert"><div class="t">${ic('alarm')} ${t('setupTitle')}</div><div class="form" style="margin-top:8px">
+  ${setup.overlay?'':`<button data-a="asetup" data-id="overlay">${t('allowOverlay')}</button>`}
+  ${setup.fullScreen?'':`<button data-a="asetup" data-id="full">${t('allowFull')}</button>`}
+  <button data-a="asetup" data-id="app">${t('appSettings')}</button><div class="m">${t('setupNote')}</div></div></div>`;
+}
+function alarmsHTML(){
+  const wf=new Intl.DateTimeFormat(LOC(),{weekday:'short'});
+  const nxt=S.alarms.map(nextFire).filter(Boolean).sort((a,b)=>a-b)[0];
+  const rows=[...S.alarms].sort((a,b)=>a.h*60+a.m-(b.h*60+b.m)).map(a=>`<div class="card item"><div class="body"><div class="atime ${a.on?'':'off'}">${tfmt(a.h,a.m)}</div><div class="m">${a.label?esc(a.label)+' · ':''}${a.days.length?a.days.map(d=>wf.format(new Date(2024,0,7+d))).join(' '):t('once')} · ${toneName(a.tone||'classic')}</div></div>
+  <button class="tg ${a.on?'on':''}" data-a="atog" data-id="${a.id}" aria-label="On/off"></button><button class="ic" data-a="adel" data-id="${a.id}" aria-label="Delete">${ic('trash')}</button></div>`).join('');
+  return `<h2>${t('alarmT')}</h2>${setupCard()}${nxt?`<div class="m" style="margin:-4px 0 10px">${t('nextAlarm')}: ${wf.format(nxt)} ${tfmt(nxt.getHours(),nxt.getMinutes())} · ${rel(nxt.toISOString())}</div>`:''}${rows||`<div class="card m">${t('noAlarms')}</div>`}`;
+}
+
+const DOCS=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Docs)||null;
+const LK=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Lock)||null;
+let filesUnlocked=!LK,lockMsg='',hiddenAt=0,lastTab='today',authBusy=false,setup=null;
+async function unlockFiles(){
+  if(!LK){filesUnlocked=true;render();return}
+  if(authBusy)return;authBusy=true;
+  try{
+    const r=await LK.authenticate({title:t('files'),subtitle:t('unlockSub')});
+    if(r&&r.success){filesUnlocked=true;lockMsg=r.available===false?t('noLockSet'):''}
+  }catch(e){}
+  authBusy=false;render();
+}
+function lockFiles(){if(!LK)return;filesUnlocked=false;delAsk=null;renderDlg();if(viewer)closeViewer()}
+function promptSoon(){if(LK&&!filesUnlocked)setTimeout(unlockFiles,60)}
+async function refreshSetup(){
+  if(!AL)return;
+  try{const st=await AL.getSetup();if(JSON.stringify(st)!==JSON.stringify(setup)){setup=st;render()}}catch(e){}
+}
+const FKEY={passport:'dPassport',licence:'dLicence',id:'dId',card:'dCard',cert:'dCert',ins:'dIns',other:'dOther'};
+let pendingFile=null,fDraft={title:'',type:'passport',bank:''},fMsg='',viewer=null,delAsk=null;
+const fsize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('remember-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function putBlob(id,blob){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function getBlob(id){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function delBlob(id){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function saveFile(title){
+  const f=pendingFile,id=uid();
+  try{await putBlob(id,f)}catch(e){fMsg=t('tooBig');render();return}
+  S.files.push({id,title,type:fDraft.type,name:f.name||'file',mime:f.type||'application/octet-stream',size:f.size,ts:Date.now()});
+  pendingFile=null;fDraft.title='';fDraft.bank='';fMsg='';save();render();
+}
+async function removeFile(id){
+  delAsk=null;renderDlg();try{await delBlob(id)}catch(e){}
+  S.files=S.files.filter(x=>x.id!==id);save();render();
+}
+function renderDlg(){
+  const el=$('#dlg'),f=delAsk&&S.files.find(x=>x.id===delAsk);
+  if(!f){el.classList.remove('on');el.innerHTML='';return}
+  el.innerHTML=`<div class="dbox" role="alertdialog" data-a="noop"><div class="t">${t('delTitle')}</div><div class="dn">${esc(f.title)}</div><div class="m">${t('delText')}</div>
+  <div class="row" style="margin-top:16px"><button data-a="fdcancel">${t('cancel')}</button><button class="p" data-a="fdel2" data-id="${f.id}">${ic('trash')} ${t('delBtn')}</button></div></div>`;
+  el.classList.add('on');
+}
+async function openFile(id){
+  const f=S.files.find(x=>x.id===id);if(!f)return;
+  let blob=null;try{blob=await getBlob(id)}catch(e){}
+  if(!blob)return;
+  viewer={f,blob,url:(f.mime||'').startsWith('image/')?URL.createObjectURL(blob):null,zoom:false,msg:''};
+  renderViewer();
+}
+function closeViewer(){if(viewer&&viewer.url)URL.revokeObjectURL(viewer.url);viewer=null;renderViewer()}
+function renderViewer(){
+  const el=$('#viewer');
+  if(!viewer){el.classList.remove('on');el.innerHTML='';return}
+  const f=viewer.f;
+  el.innerHTML=`<div class="vh"><button class="menu" data-a="vclose" aria-label="Close">${ic('close')}</button><div class="vt"><div class="t">${esc(f.title)}</div><div class="m">${t(FKEY[f.type]||'dOther')}</div></div></div>
+  <div class="vb">${viewer.url?`<img class="vimg ${viewer.zoom?'z':''}" src="${viewer.url}" data-a="vzoom" alt="">`:`<div class="card" style="text-align:center;margin:auto;width:100%"><div class="t">${esc(f.name)}</div><div class="m">${fsize(f.size)}</div></div>`}</div>
+  <div class="rw" style="text-align:center">${esc(viewer.msg||'')}</div>
+  <div class="row va">${viewer.url?'':`<button class="p" data-a="vopen">${ic('folder')} ${t('open')}</button>`}<button data-a="vshare">${ic('share')} ${t('share')}</button></div>`;
+  el.classList.add('on');
+}
+async function shareFile(){
+  const f=viewer.f;
+  const b64=()=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(viewer.blob)});
+  try{
+    if(DOCS){await DOCS.share({data:await b64(),name:f.name,mime:f.mime,title:f.title})}
+    else if(navigator.canShare&&navigator.share){
+      const file=new File([viewer.blob],f.name,{type:f.mime});
+      if(!navigator.canShare({files:[file]}))throw new Error('x');
+      await navigator.share({files:[file],title:f.title});
+    }else{
+      const u=URL.createObjectURL(viewer.blob),a=document.createElement('a');
+      a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    }
+  }catch(e){if(e&&e.name==='AbortError')return;if(viewer){viewer.msg=t('noApp');renderViewer()}}
+}
+async function openExternal(){
+  const f=viewer.f;
+  if(DOCS){
+    try{
+      const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(viewer.blob)});
+      await DOCS.open({data:b64,name:f.name,mime:f.mime});
+    }catch(e){if(viewer){viewer.msg=t('noApp');renderViewer()}}
+  }else{
+    const u=URL.createObjectURL(viewer.blob),a=document.createElement('a');
+    a.href=u;a.target='_blank';a.rel='noopener';if(!(f.mime||'').includes('pdf'))a.download=f.name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  }
+}
+function vFiles(){
+  if(LK&&!filesUnlocked)return `<h1>${ic('lock')} ${t('files')}</h1><div class="card" style="text-align:center"><div class="t">${t('locked')}</div><div class="m" style="margin:4px 0 12px">${t('lockedSub')}</div><button class="p big" data-a="funlock" style="margin-bottom:0">${ic('lock')} ${t('unlock')}</button></div>`;
+  if(!fDraft.title){fDraft.title=t(FKEY[fDraft.type]);fDraft.autoVal=fDraft.title}
+  const list=[...S.files].sort((a,b)=>b.ts-a.ts);
+  return `<h1>${ic('folder')} ${t('files')}</h1>
+  ${lockMsg?`<div class="m" style="margin:-6px 0 10px">${esc(lockMsg)}</div>`:''}
+  <div class="card form"><div class="lbl">${t('docType')}</div>
+  <div class="chips">${Object.keys(FKEY).map(k=>`<button class="chip ${fDraft.type===k?'on':''}" data-a="ftype" data-id="${k}">${t(FKEY[k])}</button>`).join('')}</div>
+  <input id="ft" placeholder="${t('fileTitle')}" value="${esc(fDraft.title)}" maxlength="60">
+  ${fDraft.type==='card'?`<input id="fb" placeholder="${t('bankName')}" value="${esc(fDraft.bank||'')}" maxlength="40">`:''}
+  <div class="row"><button data-a="fpick">${ic('paperclip')} ${t('chooseFile')}</button><button data-a="fcam">${ic('camera')} ${t('takePhoto')}</button></div>
+  ${pendingFile?`<div class="m">📎 ${esc(pendingFile.name||'')} · ${fsize(pendingFile.size)}</div>`:''}
+  ${fMsg?`<div class="rw">${esc(fMsg)}</div>`:''}
+  <button class="p" data-a="fsave">${ic('check')} ${t('save')}</button></div>
+  ${list.length?list.map(f=>`<div class="card item"><div class="body link" data-a="fopen" data-id="${f.id}"><div class="t">${esc(f.title)}</div></div>
+  <button class="ic" data-a="fdel" data-id="${f.id}" aria-label="Delete">${ic('trash')}</button></div>`).join(''):`<div class="empty">${t('noFiles')}</div>`}`;
+}
+function vToday(){
+  const td=todayStr(),open=S.tasks.filter(x=>!x.done);
+  const due=open.filter(x=>x.due&&x.due<=td);
+  const up=S.rem.filter(r=>!r.done&&new Date(r.at)>new Date()).sort((a,b)=>a.at<b.at?-1:1).slice(0,3);
+  const hasDiary=S.diary.some(d=>d.date===td);
+  const h=new Date().getHours();
+  return `<h1>${ic('sun')} ${h<12?t('gm'):h<18?t('ga'):t('ge')}${S.set.name?', '+esc(S.set.name):''}</h1>
+  <div class="m" style="margin:-8px 0 12px">${fmtD(td)}</div>
+  <button class="p big" data-a="qtoggle">${ic('plus')} ${t('addRem')}</button>
+  ${quick?`<div class="card form"><input id="qt" placeholder="${t('remindMe')}">
+  <div class="row"><button data-a="qset" data-id="10">+10m</button><button data-a="qset" data-id="60">+1h</button><button data-a="qset" data-id="tom">${t('tomorrow')}</button></div>
+  <input type="datetime-local" id="qa" value="${defaultRemTime()}">
+  <button class="p" data-a="qsave">${ic('check')} ${t('save')}</button></div>`:''}
+  <button class="big" data-a="atoggle">${ic('alarm')} ${t('setAlarm')}</button>
+  ${aform?alarmForm():''}
+  ${alertsHTML()}
+  <div class="stats"><button class="card stat" data-a="go" data-id="files"><b>${S.files.length}</b><span class="m">${t('files')}</span></button><button class="card stat" data-a="go" data-id="rem"><b>${S.rem.filter(r=>!r.done).length}</b><span class="m">${t('nRem')}</span></button><button class="card stat" data-a="go" data-id="notes"><b>${S.notes.length}</b><span class="m">${t('nNotes')}</span></button></div>
+  ${alarmsHTML()}
+  <h2>${t('comingUp')}</h2>${up.length?up.map(r=>remRow(r,true)).join(''):`<div class="card m">${t('noUp')}</div>`}
+  <h2>${t('diary')}</h2><div class="card row"><span class="m" style="flex:2">${hasDiary?t('wrote'):t('notYet')}</span><button data-a="go" data-id="diary">${ic('book')} ${hasDiary?t('open'):t('write')}</button></div>`;
+}
+function vNotes(){
+  const e=S.notes.find(n=>n.id===edit.notes);
+  return `<h1>${ic('note')} ${t('notes')}</h1>
+  <div class="card form"><input id="nt" placeholder="${t('title')}" value="${esc(e?.title)}"><textarea id="nb" placeholder="${t('writeSth')}">${esc(e?.body)}</textarea>
+  <div class="row"><button class="p" data-a="nsave">${ic(e?'check':'plus')} ${e?t('update'):t('addNote')}</button>${e?`<button data-a="ncancel">${t('cancel')}</button>`:''}</div></div>
+  ${S.notes.length?[...S.notes].sort((a,b)=>b.ts-a.ts).map(n=>`<div class="card item"><div class="body"><div class="t">${esc(n.title)||t('untitled')}</div><div class="txt">${esc(n.body)}</div><div class="m">${new Date(n.ts).toLocaleDateString(LOC())}</div></div>
+  <button class="ic" data-a="nedit" data-id="${n.id}" aria-label="Edit">${ic('edit')}</button><button class="ic" data-a="ndel" data-id="${n.id}" aria-label="Delete">${ic('trash')}</button></div>`).join(''):`<div class="empty">${t('empty')}</div>`}`;
+}
+function gotoDay(ds){diaryDate=clampDay(ds);const e=S.diary.find(x=>x.date===diaryDate);mood=e?.mood||0}
+function calHTML(){
+  const y=calMonth.y,m=calMonth.m,nw=new Date(),atNow=(y===nw.getFullYear()&&m===nw.getMonth()+1);
+  const first=new Date(y,m-1,1),dim=new Date(y,m,0).getDate(),tdy=todayStr();
+  const wf=new Intl.DateTimeFormat(LOC(),{weekday:'narrow'});
+  const wd=[0,1,2,3,4,5,6].map(i=>wf.format(new Date(2024,0,7+i)));
+  const title=new Intl.DateTimeFormat(LOC(),{month:'long',year:'numeric'}).format(first);
+  let cells='';for(let i=0;i<first.getDay();i++)cells+='<span></span>';
+  for(let d=1;d<=dim;d++){const ds=`${y}-${pad(m)}-${pad(d)}`,fut=ds>tdy;
+    cells+=`<button class="cd ${ds===diaryDate?'sel':''} ${ds===tdy?'today':''} ${S.diary.some(x=>x.date===ds)?'has':''}" ${fut?'disabled':`data-a="dpick" data-id="${ds}"`}>${d}</button>`}
+  return `<div class="cal"><div class="calh"><button class="ic" data-a="cprev" aria-label="Previous month">${ic('left')}</button><span class="t">${title}</span><button class="ic" data-a="cnext" aria-label="Next month" ${atNow?'disabled':''}>${ic('right')}</button></div><div class="calg wd">${wd.map(x=>`<span>${x}</span>`).join('')}</div><div class="calg">${cells}</div></div>`;
+}
+function vDiary(){
+  const e=S.diary.find(d=>d.date===diaryDate);
+  const em=['😞','😕','😐','🙂','😄'];
+  if(e&&!mood)mood=e.mood||0;
+  const isToday=diaryDate>=todayStr();
+  const dateRow=`<div class="datebar"><button class="ic" data-a="dprev" aria-label="Previous day">${ic('left')}</button><button class="datebtn" data-a="dcal">${new Date(diaryDate+'T12:00').toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</button><button class="ic" data-a="dnext" aria-label="Next day" ${isToday?'disabled':''}>${ic('right')}</button></div>${calOpen?calHTML():''}`;
+  return `<h1>${ic('book')} ${t('diary')}</h1>
+  <div class="card form">${dateRow}
+  <div class="moods">${em.map((m,i)=>`<button class="${mood===i+1?'on':''}" data-a="mood" data-id="${i+1}" aria-label="Mood ${i+1}">${m}</button>`).join('')}</div>
+  <textarea id="dt" style="min-height:140px" placeholder="${t('howDay')}">${esc(e?.text)}</textarea>
+  <button class="p" data-a="dsave">${ic('check')} ${t('saveEntry')}</button></div>
+  <h2>${t('past')}</h2>
+  ${S.diary.length?[...S.diary].sort((a,b)=>a.date<b.date?1:-1).map(d=>`<div class="card item"><div class="body"><div class="t">${d.mood?em[d.mood-1]+' ':''}${fmtD(d.date)}</div><div class="txt">${esc(d.text)}</div></div>
+  <button class="ic" data-a="dopen" data-id="${d.date}" aria-label="Edit">${ic('edit')}</button><button class="ic" data-a="ddel" data-id="${d.date}" aria-label="Delete">${ic('trash')}</button></div>`).join(''):`<div class="empty">${t('empty')}</div>`}`;
+}
+function taskRow(x,link){
+  const late=x.due&&x.due<todayStr()&&!x.done;
+  return `<div id="task-${x.id}" class="card item ${x.done?'done':''}"><button class="chk" data-a="ttog" data-id="${x.id}" aria-label="Toggle">${x.done?ic('check'):''}</button>
+  <div class="body ${link?'link':''}" ${link?`data-a="opent" data-id="${x.id}"`:''}><div class="t">${esc(x.title)}</div>${x.due?`<div class="m ${late?'late':''}">${late?t('overdue')+' · ':t('due')+' '}${new Date(x.due+'T12:00').toLocaleDateString(LOC(),{day:'numeric',month:'short'})}</div>`:''}</div>
+  <button class="ic" data-a="tdel" data-id="${x.id}" aria-label="Delete">${ic('trash')}</button></div>`;
+}
+function vTasks(){
+  const s=[...S.tasks].sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:1));
+  return `<h1>${ic('task')} ${t('tasks')}</h1>
+  <div class="card form"><input id="tt" placeholder="${t('newTask')}"><div class="row"><input type="date" id="td"><button class="p" data-a="tadd">${ic('plus')} ${t('add')}</button></div></div>
+  ${s.length?s.map(x=>taskRow(x)).join(''):`<div class="empty">${t('empty')}</div>`}
+  ${S.tasks.some(x=>x.done)?`<button data-a="tclear" style="width:100%">${t('clearDone')}</button>`:''}`;
+}
+function remRow(r,link){
+  const late=!r.done&&new Date(r.at)<=new Date(),c=CATS[r.cat]||CATS.other;
+  const lt=r.lead.some(l=>l>0)?`<div class="m">${t('before')}: ${[...r.lead].sort((a,b)=>b-a).map(leadTxt).join(', ')}</div>`:'';
+  return `<div id="rem-${r.id}" class="card item ${r.done?'done':''}"><button class="chk" data-a="rdone" data-id="${r.id}" aria-label="Toggle">${r.done?ic('check'):''}</button>
+  <div class="body ${link?'link':''}" ${link?`data-a="opent" data-id="${r.id}"`:''}><div class="t">${c[0]} ${esc(r.title)}</div><div class="m ${late?'late':''}">${fmtDT(r.at)} · ${rel(r.at)}${r.repeat!=='none'?' · '+t(r.repeat):''}</div>${lt}</div>
+  <button class="ic" data-a="rdel" data-id="${r.id}" aria-label="Delete">${ic('trash')}</button></div>`;
+}
+function vRem(){
+  const s=[...S.rem].sort((a,b)=>(a.done-b.done)||(a.at<b.at?-1:1));
+  const perm=('Notification' in window)?Notification.permission:'unsupported';
+  const leads=[...new Set([0,60,180,1440,2880,10080,...draft.leads])].sort((a,b)=>a-b);
+  return `<h1>${ic('bell')} ${t('rem')}</h1>
+  <div class="card form">
+  <div class="chips">${Object.keys(CATS).map(k=>`<button class="chip ${draft.cat===k?'on':''}" data-a="dcat" data-id="${k}">${CATS[k][0]} ${t('c_'+k)}</button>`).join('')}</div>
+  <input id="rt" placeholder="${t('remindMe')}" value="${esc(draft.title)}">
+  <input type="datetime-local" id="ra" value="${draft.at}">
+  <div class="lbl">${t('before')}</div>
+  <div class="chips">${leads.map(l=>`<button class="chip ${draft.leads.includes(l)?'on':''}" data-a="dlead" data-id="${l}">${leadTxt(l)}</button>`).join('')}</div>
+  <div class="row" style="gap:6px"><input type="number" id="cn" min="1" max="999" value="2" style="flex:none;width:72px"><select id="cu" style="flex:1">${['hour','day','week'].map(u=>`<option value="${u}">${unitName(u)}</option>`).join('')}</select><button data-a="daddlead" style="flex:none" aria-label="Add">${ic('plus')}</button></div>
+  <div class="lbl">${t('repeat')}</div>
+  <div class="seg">${['none','weekly','monthly','yearly'].map(r=>`<button class="${draft.repeat===r?'on':''}" data-a="drep" data-id="${r}">${t(r==='none'?'once':r)}</button>`).join('')}</div>
+  <button class="p" data-a="radd">${ic('plus')} ${t('addRem')}</button>
+  ${!LN&&perm==='default'?`<button data-a="perm">${ic('bell')} ${t('popup')}</button>`:''}
+  ${!LN?`<div class="note">${t('ringNote')}</div>`:''}</div>
+  ${s.length?s.map(r=>remRow(r)).join(''):`<div class="empty">${t('empty')}</div>`}`;
+}
+function render(){
+  if(tab!==lastTab){if(lastTab==='files')lockFiles();if(tab==='files')promptSoon();lastTab=tab}
+  const v={today:vToday,notes:vNotes,diary:vDiary,files:vFiles,rem:vRem}[tab]();
+  $('#bar').innerHTML=`<button class="menu" data-a="sett" aria-label="${t('settings')}" aria-expanded="${showSet}">${ic(showSet?'close':'menu')}</button><span class="brand">Remember</span>`;
+  $('#sett').innerHTML=vSet();$('#sett').classList.toggle('open',showSet);$('#ovl').classList.toggle('open',showSet);document.body.style.overflow=showSet?'hidden':'';
+  $('#main').innerHTML=(tab==='today'?'':alertsHTML())+v;
+  if(focusId){setTimeout(()=>{const e=document.getElementById('task-'+focusId)||document.getElementById('rem-'+focusId);if(e){e.scrollIntoView({block:'center'});e.classList.add('hl')}focusId=null},0)}
+  $('#nav').innerHTML=TABS.map(([k,i])=>`<button class="${tab===k?'on':''} ${k==='files'?'nf':''}" data-a="go" data-id="${k}">${ic(i)}<span>${t(k)}</span></button>`).join('');
+}
+function $(s){return document.querySelector(s)}
+const val=id=>($('#'+id)?.value||'').trim();
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id;
+  if(tab==='files'){const x=$('#ft');if(x)fDraft.title=x.value;const bq=$('#fb');if(bq)fDraft.bank=bq.value}
+  if(aform){const a1=$('#at'),a2=$('#al');if(a1)draftAl.time=a1.value;if(a2)draftAl.label=a2.value}
+  if(tab==='rem'){const x1=$('#rt'),x2=$('#ra');if(x1)draft.title=x1.value;if(x2&&x2.value)draft.at=x2.value}
+  if(a==='go'){nav(id);return}
+  else if(a==='sett'){
+    if(!showSet){if(!APP)try{history.pushState({drawer:1},'')}catch(e){}editName=false;showSet=true;render()}
+    else if(!APP&&history.state&&history.state.drawer)history.back();
+    else{showSet=false;render()}
+    return}
+  else if(a==='qtoggle'){quick=!quick;render();return}
+  else if(a==='qset'){const d=id==='tom'?(()=>{const x=new Date();x.setDate(x.getDate()+1);x.setHours(9,0,0,0);return x})():new Date(Date.now()+id*60000);$('#qa').value=dtLocal(d);return}
+  else if(a==='qsave'){const ti=val('qt'),at=val('qa');if(!ti||!at)return;S.rem.push(mkRem(ti,new Date(at).toISOString()));quick=false}
+  else if(a==='unedit'){editName=true;render();setTimeout(()=>{const i=$('#un');if(i){i.focus();i.select()}},50);return}
+  else if(a==='ucancel'){editName=false;render();return}
+  else if(a==='usave'){S.set.name=val('un').slice(0,30);editName=false}
+  else if(a==='set'){const k=b.dataset.k;S.set[k]=k==='alarm'?id==='1':id;applySet()}
+  else if(a==='acc'){S.set.accent=id==='#2d5b9a'?'':id;applySet()}
+  else if(a==='testalarm'){testAlarm();return}
+  else if(a==='opent'){focusId=id;nav('rem');return}
+  else if(a==='nsave'){const ti=val('nt'),bd=val('nb');if(!ti&&!bd)return;
+    if(edit.notes){const n=S.notes.find(n=>n.id===edit.notes);Object.assign(n,{title:ti,body:bd,ts:Date.now()});edit.notes=null}
+    else S.notes.push({id:uid(),title:ti,body:bd,ts:Date.now()})}
+  else if(a==='nedit'){edit.notes=id}
+  else if(a==='ncancel'){edit.notes=null}
+  else if(a==='ndel'){S.notes=S.notes.filter(n=>n.id!==id)}
+  else if(a==='dprev'||a==='dnext'){const d=new Date(diaryDate+'T12:00');d.setDate(d.getDate()+(a==='dprev'?-1:1));gotoDay(ymd(d));render();return}
+  else if(a==='dcal'){calOpen=!calOpen;const p=diaryDate.split('-').map(Number);calMonth={y:p[0],m:p[1]};render();return}
+  else if(a==='dpick'){gotoDay(id);calOpen=false;render();return}
+  else if(a==='cprev'||a==='cnext'){let y=calMonth.y,m=calMonth.m+(a==='cprev'?-1:1);if(m<1){m=12;y--}if(m>12){m=1;y++}const nw=new Date();if(y>nw.getFullYear()||(y===nw.getFullYear()&&m>nw.getMonth()+1))return;calMonth={y,m};render();return}
+  else if(a==='rcheck'){checkRing();return}
+  else if(a==='ftype'){fDraft.type=id;if(!fDraft.title||fDraft.title===fDraft.autoVal){fDraft.title=t(FKEY[id]);fDraft.autoVal=fDraft.title}render();return}
+  else if(a==='funlock'){unlockFiles();return}
+  else if(a==='asetup'){try{AL.openSetup({what:id})}catch(e){}return}
+  else if(a==='fpick'){$('#pick').click();return}
+  else if(a==='fcam'){$('#cam').click();return}
+  else if(a==='fsave'){let ti=(fDraft.title||'').trim();const bk=(fDraft.bank||'').trim();if(fDraft.type==='card'&&bk&&ti)ti+=' ('+bk+')';if(!pendingFile||!ti){fMsg=t('needFile');render();return}saveFile(ti);return}
+  else if(a==='fopen'){openFile(id);return}
+  else if(a==='fdel'){delAsk=id;renderDlg();return}
+  else if(a==='fdcancel'){delAsk=null;renderDlg();return}
+  else if(a==='noop'){return}
+  else if(a==='fdel2'){removeFile(id);return}
+  else if(a==='vclose'){closeViewer();return}
+  else if(a==='vopen'){openExternal();return}
+  else if(a==='vshare'){shareFile();return}
+  else if(a==='vzoom'){viewer.zoom=!viewer.zoom;renderViewer();return}
+  else if(a==='atone'){draftAl.tone=id;render();return}
+  else if(a==='apreview'){try{AL.preview({tone:draftAl.tone||'phone'})}catch(e){}return}
+  else if(a==='atoggle'){aform=!aform;stopPrev();render();return}
+  else if(a==='aday'){const d=+id,i=draftAl.days.indexOf(d);if(i>=0)draftAl.days.splice(i,1);else draftAl.days.push(d);render();return}
+  else if(a==='asave'){const tm=(draftAl.time||'').split(':');if(tm.length<2||isNaN(+tm[0])||isNaN(+tm[1]))return;
+    S.alarms.push({id:uid(),h:+tm[0],m:+tm[1],days:[...draftAl.days].sort(),label:(draftAl.label||'').trim(),on:true,tone:draftAl.tone||'phone'});draftAl={time:'07:00',label:'',days:[],tone:draftAl.tone||'phone'};aform=false;stopPrev()}
+  else if(a==='atog'){const x=S.alarms.find(x=>x.id===id);if(x)x.on=!x.on}
+  else if(a==='adel'){S.alarms=S.alarms.filter(x=>x.id!==id)}
+  else if(a==='mood'){const txt=$('#dt').value;mood=mood===+id?0:+id;
+    render();$('#dt').value=txt;return}
+  else if(a==='dsave'){const text=val('dt');diaryDate=clampDay(diaryDate);if(!text)return;
+    const e=S.diary.find(d=>d.date===diaryDate);
+    if(e){e.text=text;e.mood=mood}else S.diary.push({date:diaryDate,text,mood});
+    diaryDate=todayStr();mood=0}
+  else if(a==='dopen'){diaryDate=id;mood=0;window.scrollTo(0,0)}
+  else if(a==='ddel'){S.diary=S.diary.filter(d=>d.date!==id);mood=0}
+  else if(a==='tadd'){const ti=val('tt');if(!ti)return;S.tasks.push({id:uid(),title:ti,due:val('td'),done:false})}
+  else if(a==='ttog'){const x=S.tasks.find(x=>x.id===id);x.done=!x.done}
+  else if(a==='tdel'){S.tasks=S.tasks.filter(x=>x.id!==id)}
+  else if(a==='tclear'){S.tasks=S.tasks.filter(x=>!x.done)}
+  else if(a==='dcat'){setCat(id);render();return}
+  else if(a==='dlead'){const m=+id,i=draft.leads.indexOf(m);if(i>=0)draft.leads.splice(i,1);else draft.leads.push(m);if(!draft.leads.length)draft.leads=[0];draft.leads.sort((x,y)=>y-x);render();return}
+  else if(a==='daddlead'){const n=Math.floor(+$('#cn').value),m=n*({hour:60,day:1440,week:10080}[$('#cu').value]||60);if(n>0&&m<=525600&&!draft.leads.includes(m)){draft.leads.push(m);draft.leads.sort((x,y)=>y-x)}render();return}
+  else if(a==='drep'){draft.repeat=id;render();return}
+  else if(a==='radd'){let ti=val('rt');const at=val('ra');if(!at)return;if(!ti){if(draft.cat==='other')return;ti=t('c_'+draft.cat)}
+    S.rem.push(mkRem(ti,new Date(at).toISOString(),draft.cat,draft.repeat,draft.leads));draft=newDraft()}
+  else if(a==='rdone'){const r=S.rem.find(r=>r.id===id);if(!r.done&&r.repeat!=='none')bump(r);else r.done=!r.done}
+  else if(a==='snooze'){const r=S.rem.find(r=>r.id===id);r.at=new Date(Date.now()+600e3).toISOString();r.p=r.lead.filter(l=>l>0)}
+  else if(a==='rdel'){S.rem=S.rem.filter(r=>r.id!==id)}
+  else if(a==='perm'){try{Notification.requestPermission().then(render)}catch(e){}return}
+  save();render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='rans'){e.preventDefault();checkRing()}});
+document.addEventListener('change',ev=>{
+  const el=ev.target;
+  if(el.id==='pick'||el.id==='cam'){
+    const tx=$('#ft');if(tx)fDraft.title=tx.value;const bq=$('#fb');if(bq)fDraft.bank=bq.value;
+    const f=el.files&&el.files[0];el.value='';if(!f)return;
+    if(f.size>20*1048576){fMsg=t('tooBig');pendingFile=null}else{pendingFile=f;fMsg=''}
+    render();return}
+  if(el.dataset&&el.dataset.s==='lang'){S.set.lang=el.value;applySet();save();render()}
+  
+});
+function tick(){
+  let changed=false;const now=Date.now();
+  if(!AL&&!ring){const d=new Date(),key=ymd(d)+' '+d.getHours()+':'+d.getMinutes();
+    S.alarms.forEach(a=>{if(a.on&&a.h===d.getHours()&&a.m===d.getMinutes()&&(!a.days.length||a.days.includes(d.getDay()))&&a.last!==key){a.last=key;if(!a.days.length)a.on=false;startRing(a.label);changed=true}})}
+  S.rem.forEach(r=>{
+    if(r.repeat!=='none'&&new Date(r.at)<now-864e5){bump(r);changed=true}
+    if(r.done)return;
+    r.lead.forEach(l=>{const f=new Date(r.at).getTime()-l*6e4;
+      if(f<=now&&!r.p.includes(l)){r.p.push(l);changed=true;
+        if(f>now-864e5){
+          try{if(!LN&&'Notification' in window&&Notification.permission==='granted')new Notification((CATS[r.cat]||CATS.other)[0]+' '+r.title,{body:l?leadRel(l):t('reminderT')})}catch(e){}
+          if(!l)try{document.title='🔔 '+r.title}catch(e){}
+        }}});
+  });
+  if(changed){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncNative();const f=document.activeElement;if(!f||!/INPUT|TEXTAREA|SELECT/.test(f.tagName))render()}
+  else if(!overdue().length&&document.title.startsWith('🔔'))document.title='Remember';
+}
+function fromHash(){const h=location.hash.slice(1);return TABS.some(x=>x[0]===h)?h:'today'}
+function nav(k){
+  if(k==='diary'){diaryDate=todayStr();mood=0;calOpen=false}
+  edit.notes=null;showSet=false;
+  if(location.hash.slice(1)===k||(k==='today'&&!location.hash)){tab=k;render()}else location.hash=k;
+}
+window.addEventListener('popstate',()=>{if(showSet){showSet=false;render()}});
+window.addEventListener('hashchange',()=>{tab=fromHash();edit.notes=null;showSet=false;render()});
+tab=fromHash();
+if(APP){APP.addListener('backButton',()=>{
+  if(ring)return;
+  if(delAsk){delAsk=null;renderDlg();return}
+  if(viewer){closeViewer();return}
+  if(showSet){showSet=false;render();return}
+  if(tab!=='today'){nav('today');return}
+  APP.exitApp();
+})}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncBars)}catch(e){}
+if(AL){try{AL.getState().then(applyAlarmState).catch(()=>{}).finally(()=>{alarmReady=true;syncAlarms()})}catch(e){alarmReady=true}setInterval(pollAlarm,1000);refreshSetup()}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(AL)refreshSetup();
+  if(LK&&filesUnlocked&&hiddenAt&&Date.now()-hiddenAt>30000){lockFiles();render();if(tab==='files')promptSoon()}
+  hiddenAt=0;
+});
+applySet();render();setupNative();tick();setInterval(tick,10000);
+</script>
+</body>
+</html>
