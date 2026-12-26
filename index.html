@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Docket — notes, alarms, file &amp; reminders</title>
+<title>Docket — puzzle alarm, reminders, files &amp; notes</title>
 <meta name="claude:search" content="A simple personal organizer with five tabs: Today, Notes, Diary, Tasks and Reminders. Quick add reminder button, alarm-style reminders, and a settings panel for language, theme and accent colour. Clean minimal look with line icons.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -129,11 +129,17 @@ button.ic[disabled]{opacity:.3;cursor:default}
 .dn{margin:12px 0 4px;font-weight:600;overflow-wrap:anywhere;color:var(--accent)}
 .vimg{max-width:100%;max-height:100%;margin:auto;border-radius:10px;object-fit:contain}
 .vimg.z{max-width:none;max-height:none;width:220%}
+.splash{display:none;position:fixed;inset:0;z-index:1000;background:#0E0017;transition:opacity .45s}
+html.native .splash{display:block}
+.splash.hide{opacity:0;pointer-events:none}
+.splash img{width:100%;height:100%;object-fit:cover;display:block}
 .hl{outline:2px solid var(--accent);animation:fl 2.5s ease-out}
 @keyframes fl{from{background:var(--warn-bg)}to{background:var(--card)}}
 </style>
 </head>
 <body>
+<script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.documentElement.classList.add('native')</script>
+<div id="splash" class="splash"><img src="splash.jpg" alt=""></div>
 <div class="app"><div id="bar"></div><div class="ovl" id="ovl" data-a="sett"></div><aside class="sett" id="sett"></aside><div id="main"></div></div>
 <nav id="nav"></nav>
 <div id="ring" class="ring"></div>
@@ -268,7 +274,7 @@ function profHTML(s){
 function vSet(){
   const s=S.set,cols=['#2d5b9a','#1f7a5a','#6b3fa0','#8a2b3d','#a8742a','#475569'];
   const seg=(key,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-a="set" data-k="${key}" data-id="${v}">${l}</button>`).join('')}</div>`;
-  return `<div class="dh"><button class="menu" data-a="sett" aria-label="Close">${ic('close')}</button><span class="brand">Remember</span></div>
+  return `<div class="dh"><button class="menu" data-a="sett" aria-label="Close">${ic('close')}</button><span class="brand">Docket</span></div>
   ${profHTML(s)}
   <div class="form">
   <div class="lbl">${t('language')}</div>
@@ -597,7 +603,7 @@ function vRem(){
 function render(){
   if(tab!==lastTab){if(lastTab==='files')lockFiles();if(tab==='files')promptSoon();lastTab=tab}
   const v={today:vToday,notes:vNotes,diary:vDiary,files:vFiles,rem:vRem}[tab]();
-  $('#bar').innerHTML=`<button class="menu" data-a="sett" aria-label="${t('settings')}" aria-expanded="${showSet}">${ic(showSet?'close':'menu')}</button><span class="brand">Remember</span>`;
+  $('#bar').innerHTML=`<button class="menu" data-a="sett" aria-label="${t('settings')}" aria-expanded="${showSet}">${ic(showSet?'close':'menu')}</button><span class="brand">Docket</span>`;
   $('#sett').innerHTML=vSet();$('#sett').classList.toggle('open',showSet);$('#ovl').classList.toggle('open',showSet);document.body.style.overflow=showSet?'hidden':'';
   $('#main').innerHTML=(tab==='today'?'':alertsHTML())+v;
   if(focusId){setTimeout(()=>{const e=document.getElementById('task-'+focusId)||document.getElementById('rem-'+focusId);if(e){e.scrollIntoView({block:'center'});e.classList.add('hl')}focusId=null},0)}
@@ -711,7 +717,7 @@ function tick(){
         }}});
   });
   if(changed){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncNative();const f=document.activeElement;if(!f||!/INPUT|TEXTAREA|SELECT/.test(f.tagName))render()}
-  else if(!overdue().length&&document.title.startsWith('🔔'))document.title='Remember';
+  else if(!overdue().length&&document.title.startsWith('🔔'))document.title='Docket';
 }
 function fromHash(){const h=location.hash.slice(1);return TABS.some(x=>x[0]===h)?h:'today'}
 function nav(k){
@@ -738,6 +744,8 @@ document.addEventListener('visibilitychange',()=>{
   if(LK&&filesUnlocked&&hiddenAt&&Date.now()-hiddenAt>30000){lockFiles();render();if(tab==='files')promptSoon()}
   hiddenAt=0;
 });
+{const sp=document.getElementById('splash');
+  if(sp){if(document.documentElement.classList.contains('native')){setTimeout(()=>{sp.classList.add('hide');setTimeout(()=>sp.remove(),600)},1300)}else sp.remove()}}
 applySet();render();setupNative();tick();setInterval(tick,10000);
 </script>
 </body>
