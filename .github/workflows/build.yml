@@ -22,7 +22,9 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Create Android project
-        run: npx cap add android
+        run: |
+          sed -i 's/"appName": *"[^"]*"/"appName": "Docket"/' capacitor.config.json
+          npx cap add android
       - name: Number this build so it can update the old one
         run: sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
       - name: Add alarm sound
@@ -35,12 +37,21 @@ jobs:
           find $R -name 'splash.png' -delete
           rm -f $R/drawable-v24/ic_launcher_foreground.xml $R/drawable/ic_launcher_background.xml
           unzip -o branding.zip -d $R
+          python3 - <<'PY'
+          p = 'android/app/src/main/res/values/styles.xml'
+          s = open(p).read()
+          a = '<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">'
+          if a in s and 'windowSplashScreenBackground' not in s:
+              s = s.replace(a, a + '\n        <item name="windowSplashScreenBackground">@color/splash_bg</item>')
+              open(p, 'w').write(s)
+          PY
       - name: Add native alarm clock code
         run: |
           mkdir -p native
           unzip -o native.zip -d native
           cp native/*.java android/app/src/main/java/com/remember/app/
           cp native/raw/*.wav android/app/src/main/res/raw/
+          cp native/web/splash.jpg www/splash.jpg
           mkdir -p android/app/src/main/res/xml
           cp native/docs_paths.xml android/app/src/main/res/xml/
           python3 - <<'PY'
