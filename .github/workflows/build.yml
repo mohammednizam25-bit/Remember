@@ -63,18 +63,31 @@ jobs:
           PY
       - name: Sync web files
         run: npx cap sync android
-      - name: Sign with your permanent key
+      - name: Use your permanent signing key
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          test -n "$KEYSTORE_B64" || { echo "Add the KEYSTORE_B64 secret in the repository Settings first"; exit 1; }
-          mkdir -p ~/.android
-          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          test -n "$KEYSTORE_B64" || { echo "The KEYSTORE_B64 secret is missing. Add it in the repository Settings."; exit 1; }
+          echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > android/app/docket.keystore
+          keytool -list -keystore android/app/docket.keystore -storepass android > /dev/null || { echo "The KEYSTORE_B64 secret is not valid. Paste the full text of KEYSTORE_B64.txt again."; exit 1; }
+          python3 - <<'PY'
+          p = 'android/app/build.gradle'
+          s = open(p).read()
+          if 'signingConfigs.docket' not in s:
+              s = s.replace('android {', 'android {\n    signingConfigs {\n        docket {\n            storeFile file("docket.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n            storeType "pkcs12"\n        }\n    }', 1)
+              s = s.replace('buildTypes {', 'buildTypes {\n        debug {\n            signingConfig signingConfigs.docket\n        }', 1)
+              open(p, 'w').write(s)
+          PY
+          grep -n "signingConfig" android/app/build.gradle
       - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+      - name: Show the signing fingerprint (must be the same in every build)
+        run: |
+          grep -n "versionCode" android/app/build.gradle || true
+          keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep -E "Owner|SHA256" || true
       - uses: actions/upload-artifact@v4
         with:
           name: remember-apk
