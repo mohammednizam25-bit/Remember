@@ -37,6 +37,7 @@ jobs:
           find $R -name 'splash.png' -delete
           rm -f $R/drawable-v24/ic_launcher_foreground.xml $R/drawable/ic_launcher_background.xml
           unzip -o branding.zip -d $R
+          grep -q "1D0529" $R/values/ic_launcher_background.xml || { echo "branding.zip is an OLD version. Upload the newest branding.zip to the repository and run again."; exit 1; }
           python3 - <<'PY'
           p = 'android/app/src/main/res/values/styles.xml'
           s = open(p).read()
