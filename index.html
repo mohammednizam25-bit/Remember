@@ -21,7 +21,12 @@ h1 svg.i{color:var(--accent);width:24px;height:24px}
 h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);font-weight:600;margin:28px 0 12px;display:flex;align-items:center;gap:12px}
 h2::after{content:"";flex:1;height:1px;background:var(--line)}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.card{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.07) 0%,rgba(30,38,56,.50) 45%,rgba(30,38,56,.50) 100%);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 10px 26px rgba(0,0,0,.36),inset 0 0 20px rgba(170,110,255,.09);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.card::before,.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.card::before{background:linear-gradient(90deg,transparent 6%,rgba(200,145,255,.55) 50%,transparent 94%) top/100% 2px no-repeat,linear-gradient(90deg,transparent 10%,rgba(190,125,255,.40) 50%,transparent 90%) bottom/100% 2px no-repeat}
+.card::after{background:linear-gradient(180deg,transparent 12%,rgba(190,125,255,.45) 50%,transparent 88%) left/2px 100% no-repeat,linear-gradient(180deg,transparent 12%,rgba(190,125,255,.45) 50%,transparent 88%) right/2px 100% no-repeat}
+:root[data-theme="light"] .card{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+:root[data-theme="light"] .card::before,:root[data-theme="light"] .card::after{display:none}
 .form{display:flex;flex-direction:column;gap:10px}
 input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:11px 13px;transition:border-color .15s,box-shadow .15s}
 textarea{min-height:90px;resize:vertical}
