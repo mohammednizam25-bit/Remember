@@ -92,8 +92,20 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:3px;backgrou
 nav button.nf svg.i{box-sizing:content-box;width:24px;height:24px;padding:10px;border-radius:50%;margin-top:-18px;color:var(--accent);background:var(--solid);box-shadow:0 0 0 1px var(--line),0 4px 14px rgba(0,0,0,.35)}
 nav button.nf.on svg.i{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 14px rgba(28,34,48,.3)}
 nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stats{display:flex;gap:10px}
+.stats{display:flex;gap:12px}
 .stats .card{flex:1;text-align:center;margin:0;padding:14px 8px}
+/* frosted-glass tiles, matched to the reference picture */
+.stats .card.stat{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px;border-radius:18px;overflow:hidden;
+ background:linear-gradient(155deg,rgba(255,255,255,.07) 0%,rgba(30,38,56,.50) 45%,rgba(30,38,56,.50) 100%);
+ border:1px solid rgba(255,255,255,.34);
+ box-shadow:0 12px 30px rgba(0,0,0,.40),inset 0 0 22px rgba(170,110,255,.10);
+ -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.stats .card.stat::before,.stats .card.stat::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.stats .card.stat::before{background:linear-gradient(90deg,transparent 6%,rgba(200,145,255,.62) 50%,transparent 94%) top/100% 2px no-repeat,linear-gradient(90deg,transparent 10%,rgba(190,125,255,.46) 50%,transparent 90%) bottom/100% 2px no-repeat}
+.stats .card.stat::after{background:linear-gradient(180deg,transparent 12%,rgba(190,125,255,.50) 50%,transparent 88%) left/2px 100% no-repeat,linear-gradient(180deg,transparent 12%,rgba(190,125,255,.50) 50%,transparent 88%) right/2px 100% no-repeat}
+.stats .card.stat .m{font-size:13px;line-height:1.2;overflow-wrap:anywhere;max-width:100%}
+:root[data-theme="light"] .stats .card.stat{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+:root[data-theme="light"] .stats .card.stat::before,:root[data-theme="light"] .stats .card.stat::after{display:none}
 .stat{display:block;font:inherit;color:inherit;cursor:pointer}
 .stats b{font:600 31px/1.1 var(--serif);display:block;color:var(--accent)}
 .note{font-size:13px;color:var(--mute);margin-top:6px}
